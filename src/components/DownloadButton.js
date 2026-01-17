@@ -1,21 +1,23 @@
 import React from "react";
-import axios from "axios";
 
 export default function DownloadButton({ markdown }) {
     const downloadResume = async () => {
         try {
-            const response = await axios.post("http://localhost:5000/api/resume/download", { markdown }, { responseType: "blob" });
-
-            const url = window.URL.createObjectURL(new Blob([response.data]));
+            // For demo: Create a text file download since we don't have a backend
+            // In production, this would convert markdown to DOCX
+            const blob = new Blob([markdown], { type: 'text/markdown' });
+            const url = window.URL.createObjectURL(blob);
             const link = document.createElement("a");
             link.href = url;
-            link.setAttribute("download", "resume.docx");
+            link.setAttribute("download", "resume.md");
             document.body.appendChild(link);
             link.click();
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(url);
         } catch (error) {
             console.error("Failed to download resume:", error);
         }
     };
 
-    return <button onClick={downloadResume}>Download DOCX</button>;
+    return <button onClick={downloadResume}>Download Resume</button>;
 }

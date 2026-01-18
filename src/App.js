@@ -4,6 +4,7 @@ import ResumeForm from "./components/ResumeForm";
 import ProfileManager from "./components/ProfileManager/ProfileManager";
 import History from "./components/History/History";
 import ExportImport from "./components/ExportImport/ExportImport";
+import Footer from "./components/Footer";
 import "./styles/ResumeForm.css";
 
 function App() {
@@ -41,9 +42,9 @@ function App() {
                                 </defs>
                             </svg>
                         </div>
-                        <h1 className="app-title">ATS Resume Generator</h1>
+                        <h1 className="app-title">منشئ السيرة الذاتية</h1>
                     </div>
-                    <p className="app-subtitle">Create professional, ATS-optimized resumes with AI</p>
+                    <p className="app-subtitle">أنشئ سير ذاتية احترافية ومحسّنة لأنظمة التوظيف</p>
                 </div>
             </header>
 
@@ -54,6 +55,8 @@ function App() {
                     {renderContent()}
                 </div>
             </main>
+
+            <Footer />
         </div>
     );
 }

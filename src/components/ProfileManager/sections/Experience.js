@@ -4,25 +4,25 @@ import AddEditModal from '../shared/AddEditModal';
 import ItemCard from '../shared/ItemCard';
 
 const experienceFields = [
-    { name: 'job_title', label: 'Job Title', type: 'text', required: true, placeholder: 'Senior Software Engineer' },
-    { name: 'company', label: 'Company', type: 'text', required: true, placeholder: 'Tech Company Inc.' },
-    { name: 'industry', label: 'Industry', type: 'text', placeholder: 'Technology' },
-    { name: 'location', label: 'Location', type: 'text', placeholder: 'San Francisco, CA' },
-    { name: 'employment_type', label: 'Employment Type', type: 'select', options: [
-        { value: 'full-time', label: 'Full-time' },
-        { value: 'part-time', label: 'Part-time' },
-        { value: 'contract', label: 'Contract' },
-        { value: 'freelance', label: 'Freelance' },
-        { value: 'internship', label: 'Internship' }
+    { name: 'job_title', label: 'المسمى الوظيفي', type: 'text', required: true, placeholder: 'مهندس برمجيات أول' },
+    { name: 'company', label: 'الشركة', type: 'text', required: true, placeholder: 'شركة التقنية' },
+    { name: 'industry', label: 'القطاع', type: 'text', placeholder: 'التقنية' },
+    { name: 'location', label: 'الموقع', type: 'text', placeholder: 'الرياض، السعودية' },
+    { name: 'employment_type', label: 'نوع العمل', type: 'select', options: [
+        { value: 'full-time', label: 'دوام كامل' },
+        { value: 'part-time', label: 'دوام جزئي' },
+        { value: 'contract', label: 'عقد' },
+        { value: 'freelance', label: 'عمل حر' },
+        { value: 'internship', label: 'تدريب' }
     ]},
-    { name: 'start_date', label: 'Start Date', type: 'month', placeholder: '2020-01' },
-    { name: 'end_date', label: 'End Date', type: 'month', placeholder: '2023-12' },
-    { name: 'is_current', label: 'Currently Working Here', type: 'checkbox' },
-    { name: 'description', label: 'Description', type: 'textarea', placeholder: 'Brief description of your role...' },
-    { name: 'achievements', label: 'Key Achievements', type: 'list', placeholder: 'Add achievement...' },
-    { name: 'technologies', label: 'Technologies Used', type: 'tags', placeholder: 'Add technology...' },
-    { name: 'skills_tags', label: 'Skills Tags', type: 'tags', placeholder: 'Add skill tag...' },
-    { name: 'importance', label: 'Importance', type: 'importance' }
+    { name: 'start_date', label: 'تاريخ البداية', type: 'month', placeholder: '2020-01' },
+    { name: 'end_date', label: 'تاريخ النهاية', type: 'month', placeholder: '2023-12' },
+    { name: 'is_current', label: 'أعمل هنا حالياً', type: 'checkbox' },
+    { name: 'description', label: 'الوصف', type: 'textarea', placeholder: 'وصف موجز لدورك...' },
+    { name: 'achievements', label: 'الإنجازات الرئيسية', type: 'list', placeholder: 'أضف إنجاز...' },
+    { name: 'technologies', label: 'التقنيات المستخدمة', type: 'tags', placeholder: 'أضف تقنية...' },
+    { name: 'skills_tags', label: 'المهارات', type: 'tags', placeholder: 'أضف مهارة...' },
+    { name: 'importance', label: 'الأهمية', type: 'importance' }
 ];
 
 export default function Experience({ profile, onRefresh }) {
@@ -43,13 +43,13 @@ export default function Experience({ profile, onRefresh }) {
     };
 
     const handleDelete = async (id) => {
-        if (!window.confirm('Are you sure you want to delete this experience?')) return;
+        if (!window.confirm('هل أنت متأكد من حذف هذه الخبرة؟')) return;
         setLoading(true);
         try {
             await profileApi.deleteExperience(id);
             onRefresh('experience');
         } catch (err) {
-            alert('Failed to delete experience');
+            alert('فشل في حذف الخبرة');
         } finally {
             setLoading(false);
         }
@@ -66,7 +66,7 @@ export default function Experience({ profile, onRefresh }) {
             setShowModal(false);
             onRefresh('experience');
         } catch (err) {
-            alert('Failed to save experience');
+            alert('فشل في حفظ الخبرة');
         } finally {
             setLoading(false);
         }
@@ -75,7 +75,7 @@ export default function Experience({ profile, onRefresh }) {
     const formatDateRange = (start, end, isCurrent) => {
         if (!start) return '';
         const startStr = start;
-        const endStr = isCurrent ? 'Present' : (end || 'Present');
+        const endStr = isCurrent ? 'حالياً' : (end || 'حالياً');
         return `${startStr} - ${endStr}`;
     };
 
@@ -100,13 +100,13 @@ export default function Experience({ profile, onRefresh }) {
     return (
         <div className="section-container">
             <div className="section-header">
-                <h2 className="section-title">Work Experience</h2>
+                <h2 className="section-title">الخبرات العملية</h2>
                 <button className="add-button" onClick={handleAdd}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         <line x1="12" y1="5" x2="12" y2="19"></line>
                         <line x1="5" y1="12" x2="19" y2="12"></line>
                     </svg>
-                    Add Experience
+                    إضافة خبرة
                 </button>
             </div>
 
@@ -118,9 +118,9 @@ export default function Experience({ profile, onRefresh }) {
                             <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
                         </svg>
                     </div>
-                    <h3 className="empty-state-title">No work experience yet</h3>
-                    <p className="empty-state-description">Add your work history to build a compelling resume</p>
-                    <button className="add-button" onClick={handleAdd}>Add Your First Experience</button>
+                    <h3 className="empty-state-title">لا توجد خبرات بعد</h3>
+                    <p className="empty-state-description">أضف تاريخك المهني لبناء سيرة ذاتية مقنعة</p>
+                    <button className="add-button" onClick={handleAdd}>أضف خبرتك الأولى</button>
                 </div>
             ) : (
                 <div className="items-grid">
@@ -130,7 +130,7 @@ export default function Experience({ profile, onRefresh }) {
 
             {showModal && (
                 <AddEditModal
-                    title={editItem ? 'Edit Experience' : 'Add Experience'}
+                    title={editItem ? 'تعديل الخبرة' : 'إضافة خبرة'}
                     fields={experienceFields}
                     initialData={editItem || { employment_type: 'full-time' }}
                     onSave={handleSave}

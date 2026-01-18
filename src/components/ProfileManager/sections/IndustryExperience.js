@@ -4,38 +4,38 @@ import AddEditModal from '../shared/AddEditModal';
 import ItemCard from '../shared/ItemCard';
 
 const industryFields = [
-    { name: 'domain', label: 'Industry/Domain Name', type: 'text', required: true, placeholder: 'e.g., E-Commerce, Healthcare, Aviation, ERP/SAP' },
-    { name: 'experience_level', label: 'Experience Level', type: 'select', options: [
-        { value: 'Professional', label: 'Professional - Full-time paid work' },
-        { value: 'Freelance', label: 'Freelance - Contract/freelance work' },
-        { value: 'Project', label: 'Project - Personal/academic projects' },
-        { value: 'Consulting', label: 'Consulting - Advisory work' },
-        { value: 'Internship', label: 'Internship - Training program' },
-        { value: 'Volunteer', label: 'Volunteer - Volunteer work' }
+    { name: 'domain', label: 'اسم القطاع/المجال', type: 'text', required: true, placeholder: 'مثال: التجارة الإلكترونية، الرعاية الصحية، الطيران، ERP/SAP' },
+    { name: 'experience_level', label: 'مستوى الخبرة', type: 'select', options: [
+        { value: 'Professional', label: 'مهني - عمل بدوام كامل مدفوع' },
+        { value: 'Freelance', label: 'عمل حر - عمل تعاقدي/حر' },
+        { value: 'Project', label: 'مشروع - مشاريع شخصية/أكاديمية' },
+        { value: 'Consulting', label: 'استشاري - عمل استشاري' },
+        { value: 'Internship', label: 'تدريب - برنامج تدريبي' },
+        { value: 'Volunteer', label: 'تطوعي - عمل تطوعي' }
     ]},
-    { name: 'projects_notes', label: 'Projects & Notes', type: 'textarea', placeholder: 'Describe projects and experience in this industry...' }
+    { name: 'projects_notes', label: 'المشاريع والملاحظات', type: 'textarea', placeholder: 'صف المشاريع والخبرة في هذا القطاع...' }
 ];
 
 const domainLabels = {
-    healthcare: 'Healthcare & Medical',
-    aviation: 'Aviation & Aerospace',
-    finance: 'Finance & Banking',
-    retail: 'Retail & E-commerce',
-    manufacturing: 'Manufacturing',
-    energy: 'Energy & Utilities',
-    education: 'Education & EdTech',
-    government: 'Government & Public Sector',
-    logistics: 'Logistics & Supply Chain',
-    real_estate: 'Real Estate & Construction',
-    telecommunications: 'Telecommunications',
-    media: 'Media & Entertainment',
-    hospitality: 'Hospitality & Tourism',
-    agriculture: 'Agriculture & Food',
-    automotive: 'Automotive',
-    insurance: 'Insurance',
-    legal: 'Legal & Compliance',
-    nonprofit: 'Non-profit & NGO',
-    other: 'Other'
+    healthcare: 'الرعاية الصحية والطبية',
+    aviation: 'الطيران والفضاء',
+    finance: 'المالية والبنوك',
+    retail: 'التجزئة والتجارة الإلكترونية',
+    manufacturing: 'التصنيع',
+    energy: 'الطاقة والمرافق',
+    education: 'التعليم وتقنيات التعليم',
+    government: 'الحكومة والقطاع العام',
+    logistics: 'اللوجستيات وسلسلة التوريد',
+    real_estate: 'العقارات والبناء',
+    telecommunications: 'الاتصالات',
+    media: 'الإعلام والترفيه',
+    hospitality: 'الضيافة والسياحة',
+    agriculture: 'الزراعة والغذاء',
+    automotive: 'السيارات',
+    insurance: 'التأمين',
+    legal: 'القانون والامتثال',
+    nonprofit: 'غير ربحي ومنظمات المجتمع المدني',
+    other: 'أخرى'
 };
 
 export default function IndustryExperience({ profile, onRefresh }) {
@@ -56,13 +56,13 @@ export default function IndustryExperience({ profile, onRefresh }) {
     };
 
     const handleDelete = async (id) => {
-        if (!window.confirm('Are you sure you want to delete this industry experience?')) return;
+        if (!window.confirm('هل أنت متأكد من حذف خبرة القطاع هذه؟')) return;
         setLoading(true);
         try {
             await profileApi.deleteIndustryExperience(id);
             onRefresh('industryExperience');
         } catch (err) {
-            alert('Failed to delete industry experience');
+            alert('فشل في حذف خبرة القطاع');
         } finally {
             setLoading(false);
         }
@@ -79,7 +79,7 @@ export default function IndustryExperience({ profile, onRefresh }) {
             setShowModal(false);
             onRefresh('industryExperience');
         } catch (err) {
-            alert('Failed to save industry experience');
+            alert('فشل في حفظ خبرة القطاع');
         } finally {
             setLoading(false);
         }
@@ -89,7 +89,7 @@ export default function IndustryExperience({ profile, onRefresh }) {
         <ItemCard
             key={industry.id}
             title={domainLabels[industry.domain] || industry.domain}
-            subtitle={industry.experience_level || 'Professional'}
+            subtitle={industry.experience_level || 'مهني'}
             description={industry.projects_notes}
             onEdit={() => handleEdit(industry)}
             onDelete={() => handleDelete(industry.id)}
@@ -99,13 +99,13 @@ export default function IndustryExperience({ profile, onRefresh }) {
     return (
         <div className="section-container">
             <div className="section-header">
-                <h2 className="section-title">Industry Experience</h2>
+                <h2 className="section-title">خبرة القطاع</h2>
                 <button className="add-button" onClick={handleAdd}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         <line x1="12" y1="5" x2="12" y2="19"></line>
                         <line x1="5" y1="12" x2="19" y2="12"></line>
                     </svg>
-                    Add Industry
+                    إضافة قطاع
                 </button>
             </div>
 
@@ -121,9 +121,9 @@ export default function IndustryExperience({ profile, onRefresh }) {
                             <path d="M9 17h6"></path>
                         </svg>
                     </div>
-                    <h3 className="empty-state-title">No industry experience yet</h3>
-                    <p className="empty-state-description">Add industries and domains you have experience working in</p>
-                    <button className="add-button" onClick={handleAdd}>Add Your First Industry</button>
+                    <h3 className="empty-state-title">لا توجد خبرة قطاعية بعد</h3>
+                    <p className="empty-state-description">أضف القطاعات والمجالات التي لديك خبرة في العمل بها</p>
+                    <button className="add-button" onClick={handleAdd}>أضف قطاعك الأول</button>
                 </div>
             ) : (
                 <div className="items-grid">
@@ -133,7 +133,7 @@ export default function IndustryExperience({ profile, onRefresh }) {
 
             {showModal && (
                 <AddEditModal
-                    title={editItem ? 'Edit Industry Experience' : 'Add Industry Experience'}
+                    title={editItem ? 'تعديل خبرة القطاع' : 'إضافة خبرة قطاع'}
                     fields={industryFields}
                     initialData={editItem || { experience_level: 'Professional' }}
                     onSave={handleSave}

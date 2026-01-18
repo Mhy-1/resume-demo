@@ -67,7 +67,7 @@ export default function Sidebar({ sections, activeSection, onSectionChange, coun
     return (
         <aside className="profile-sidebar">
             <div className="sidebar-header">
-                <h3 className="sidebar-title">Profile Sections</h3>
+                <h3 className="sidebar-title">أقسام الملف الشخصي</h3>
             </div>
             <nav className="sidebar-nav">
                 {sections.map((section) => (

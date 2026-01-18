@@ -4,11 +4,11 @@ import AddEditModal from '../shared/AddEditModal';
 import ItemCard from '../shared/ItemCard';
 
 const awardFields = [
-    { name: 'title', label: 'Award Title', type: 'text', required: true, placeholder: 'Employee of the Year' },
-    { name: 'issuer', label: 'Issuing Organization', type: 'text', required: true, placeholder: 'Company Name or Organization' },
-    { name: 'date', label: 'Date', type: 'month', required: true, placeholder: '2023-06' },
-    { name: 'description', label: 'Description', type: 'textarea', placeholder: 'Brief description of the award and why you received it' },
-    { name: 'importance', label: 'Importance', type: 'importance' }
+    { name: 'title', label: 'عنوان الجائزة', type: 'text', required: true, placeholder: 'موظف العام' },
+    { name: 'issuer', label: 'الجهة المانحة', type: 'text', required: true, placeholder: 'اسم الشركة أو المنظمة' },
+    { name: 'date', label: 'التاريخ', type: 'month', required: true, placeholder: '2023-06' },
+    { name: 'description', label: 'الوصف', type: 'textarea', placeholder: 'وصف موجز للجائزة ولماذا حصلت عليها' },
+    { name: 'importance', label: 'الأهمية', type: 'importance' }
 ];
 
 export default function Awards({ profile, onRefresh }) {
@@ -29,13 +29,13 @@ export default function Awards({ profile, onRefresh }) {
     };
 
     const handleDelete = async (id) => {
-        if (!window.confirm('Are you sure you want to delete this award?')) return;
+        if (!window.confirm('هل أنت متأكد من حذف هذه الجائزة؟')) return;
         setLoading(true);
         try {
             await profileApi.deleteAward(id);
             onRefresh('awards');
         } catch (err) {
-            alert('Failed to delete award');
+            alert('فشل في حذف الجائزة');
         } finally {
             setLoading(false);
         }
@@ -52,7 +52,7 @@ export default function Awards({ profile, onRefresh }) {
             setShowModal(false);
             onRefresh('awards');
         } catch (err) {
-            alert('Failed to save award');
+            alert('فشل في حفظ الجائزة');
         } finally {
             setLoading(false);
         }
@@ -64,7 +64,7 @@ export default function Awards({ profile, onRefresh }) {
             title={award.title}
             subtitle={award.issuer}
             meta={[
-                award.date && new Date(award.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long' })
+                award.date && new Date(award.date).toLocaleDateString('ar-SA', { year: 'numeric', month: 'long' })
             ].filter(Boolean)}
             description={award.description}
             importance={award.importance}
@@ -76,13 +76,13 @@ export default function Awards({ profile, onRefresh }) {
     return (
         <div className="section-container">
             <div className="section-header">
-                <h2 className="section-title">Awards & Recognition</h2>
+                <h2 className="section-title">الجوائز والتقدير</h2>
                 <button className="add-button" onClick={handleAdd}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         <line x1="12" y1="5" x2="12" y2="19"></line>
                         <line x1="5" y1="12" x2="19" y2="12"></line>
                     </svg>
-                    Add Award
+                    إضافة جائزة
                 </button>
             </div>
 
@@ -98,9 +98,9 @@ export default function Awards({ profile, onRefresh }) {
                             <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
                         </svg>
                     </div>
-                    <h3 className="empty-state-title">No awards yet</h3>
-                    <p className="empty-state-description">Add awards and recognition you've received</p>
-                    <button className="add-button" onClick={handleAdd}>Add Your First Award</button>
+                    <h3 className="empty-state-title">لا توجد جوائز بعد</h3>
+                    <p className="empty-state-description">أضف الجوائز والتقدير الذي حصلت عليه</p>
+                    <button className="add-button" onClick={handleAdd}>أضف جائزتك الأولى</button>
                 </div>
             ) : (
                 <div className="items-grid">
@@ -110,7 +110,7 @@ export default function Awards({ profile, onRefresh }) {
 
             {showModal && (
                 <AddEditModal
-                    title={editItem ? 'Edit Award' : 'Add Award'}
+                    title={editItem ? 'تعديل الجائزة' : 'إضافة جائزة'}
                     fields={awardFields}
                     initialData={editItem || {}}
                     onSave={handleSave}

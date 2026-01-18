@@ -1,19 +1,19 @@
 /**
  * Mock Data for Resume AI Demo
- * Comprehensive sample data showcasing the application's capabilities
+ * بيانات تجريبية شاملة لعرض إمكانيات التطبيق
  */
 
-// Sample profile data for a Senior Software Engineer
+// بيانات ملف شخصي نموذجي لمهندس برمجيات أول
 export const mockProfile = {
     personalInfo: {
-        name: "Alexandra Chen",
-        email: "alex.chen@example.com",
-        phone: "+1 (555) 123-4567",
-        location: "San Francisco, CA",
-        linkedin: "linkedin.com/in/alexchen",
-        github: "github.com/alexchen",
-        website: "alexchen.dev",
-        summary: "Senior Software Engineer with 8+ years of experience building scalable web applications and leading high-performing engineering teams. Passionate about clean code, developer experience, and creating products that make a difference."
+        name: "محمد أحمد العلي",
+        email: "mohammed.ali@example.com",
+        phone: "+966 55 123 4567",
+        location: "الرياض، المملكة العربية السعودية",
+        linkedin: "linkedin.com/in/mohammedali",
+        github: "github.com/mohammedali",
+        website: "mohammedali.dev",
+        summary: "مهندس برمجيات أول بخبرة تزيد عن 8 سنوات في بناء تطبيقات ويب قابلة للتوسع وقيادة فرق هندسية عالية الأداء. شغوف بالكود النظيف وتجربة المطور وإنشاء منتجات تحدث فرقاً."
     },
     certifications: [
         {
@@ -44,52 +44,52 @@ export const mockProfile = {
     experience: [
         {
             id: 1,
-            title: "Senior Software Engineer",
-            company: "TechCorp Innovation",
-            location: "San Francisco, CA",
+            title: "مهندس برمجيات أول",
+            company: "شركة التقنية المتقدمة",
+            location: "الرياض، السعودية",
             startDate: "2021-03",
             endDate: null,
             current: true,
-            description: "Lead development of cloud-native microservices architecture serving 10M+ daily active users",
+            description: "قيادة تطوير بنية الخدمات المصغرة السحابية التي تخدم أكثر من 10 مليون مستخدم نشط يومياً",
             achievements: [
-                "Architected and implemented event-driven microservices reducing system latency by 60%",
-                "Led migration from monolithic architecture to Kubernetes, improving deployment frequency by 300%",
-                "Mentored team of 8 engineers, establishing coding standards and best practices",
-                "Reduced infrastructure costs by $500K annually through optimization and auto-scaling strategies"
+                "تصميم وتنفيذ خدمات مصغرة قائمة على الأحداث مما قلل زمن استجابة النظام بنسبة 60%",
+                "قيادة الانتقال من البنية الأحادية إلى Kubernetes، مما حسّن تكرار النشر بنسبة 300%",
+                "إرشاد فريق من 8 مهندسين وتأسيس معايير الترميز وأفضل الممارسات",
+                "تقليل تكاليف البنية التحتية بمقدار 500 ألف دولار سنوياً من خلال التحسين واستراتيجيات التوسع التلقائي"
             ],
             technologies: ["React", "Node.js", "TypeScript", "AWS", "Kubernetes", "PostgreSQL", "Redis", "GraphQL"]
         },
         {
             id: 2,
-            title: "Software Engineer",
-            company: "DataStream Analytics",
-            location: "Seattle, WA",
+            title: "مهندس برمجيات",
+            company: "شركة تحليلات البيانات",
+            location: "جدة، السعودية",
             startDate: "2018-06",
             endDate: "2021-02",
             current: false,
-            description: "Built real-time data processing pipelines and analytics dashboards",
+            description: "بناء خطوط معالجة البيانات في الوقت الفعلي ولوحات التحليلات",
             achievements: [
-                "Developed real-time analytics pipeline processing 1M+ events per second",
-                "Created interactive data visualization dashboards used by 500+ enterprise clients",
-                "Implemented ML-powered anomaly detection reducing incident response time by 45%",
-                "Optimized database queries improving report generation speed by 80%"
+                "تطوير خط تحليلات في الوقت الفعلي يعالج أكثر من مليون حدث في الثانية",
+                "إنشاء لوحات تحكم تفاعلية لتصور البيانات يستخدمها أكثر من 500 عميل مؤسسي",
+                "تنفيذ كشف الشذوذ المدعوم بالتعلم الآلي مما قلل وقت الاستجابة للحوادث بنسبة 45%",
+                "تحسين استعلامات قاعدة البيانات مما أدى إلى تحسين سرعة إنشاء التقارير بنسبة 80%"
             ],
             technologies: ["Python", "Apache Kafka", "Spark", "React", "D3.js", "PostgreSQL", "Docker"]
         },
         {
             id: 3,
-            title: "Junior Developer",
-            company: "StartupHub",
-            location: "Austin, TX",
+            title: "مطور مبتدئ",
+            company: "شركة الابتكار الرقمي",
+            location: "الدمام، السعودية",
             startDate: "2016-01",
             endDate: "2018-05",
             current: false,
-            description: "Full-stack development for early-stage SaaS products",
+            description: "تطوير Full-stack لمنتجات SaaS في مراحلها المبكرة",
             achievements: [
-                "Built MVP that helped secure $2M seed funding",
-                "Developed RESTful APIs serving mobile and web applications",
-                "Implemented automated testing achieving 85% code coverage",
-                "Collaborated with design team to create intuitive user interfaces"
+                "بناء MVP ساعد في تأمين تمويل بذري بقيمة 2 مليون دولار",
+                "تطوير واجهات برمجة RESTful تخدم تطبيقات الجوال والويب",
+                "تنفيذ اختبارات آلية محققاً تغطية كود بنسبة 85%",
+                "التعاون مع فريق التصميم لإنشاء واجهات مستخدم بديهية"
             ],
             technologies: ["JavaScript", "React", "Node.js", "MongoDB", "Express", "AWS"]
         }
@@ -97,43 +97,43 @@ export const mockProfile = {
     projects: [
         {
             id: 1,
-            name: "CloudScale - Infrastructure Automation Platform",
-            description: "Open-source platform for automated cloud infrastructure management",
-            url: "https://github.com/alexchen/cloudscale",
+            name: "منصة أتمتة البنية التحتية السحابية",
+            description: "منصة مفتوحة المصدر لإدارة البنية التحتية السحابية بشكل آلي",
+            url: "https://github.com/mohammedali/cloudscale",
             startDate: "2023-01",
             endDate: null,
             highlights: [
-                "2.5K+ GitHub stars and 300+ forks",
-                "Used by 50+ companies for infrastructure automation",
-                "Featured in AWS re:Invent community showcase"
+                "أكثر من 2,500 نجمة على GitHub و300+ تفريع",
+                "تستخدمها أكثر من 50 شركة لأتمتة البنية التحتية",
+                "عُرضت في معرض مجتمع AWS re:Invent"
             ],
             technologies: ["Go", "Terraform", "AWS CDK", "React", "GraphQL"]
         },
         {
             id: 2,
-            name: "DevMetrics - Engineering Productivity Dashboard",
-            description: "Real-time dashboard for tracking engineering team metrics and DORA indicators",
+            name: "لوحة إنتاجية الفرق الهندسية",
+            description: "لوحة تحكم في الوقت الفعلي لتتبع مقاييس الفريق الهندسي ومؤشرات DORA",
             url: "https://devmetrics.io",
             startDate: "2022-06",
             endDate: "2023-06",
             highlights: [
-                "Integrated with GitHub, Jira, and CI/CD pipelines",
-                "Provides actionable insights for engineering leaders",
-                "Reduced time-to-deploy by 40% for early adopters"
+                "متكاملة مع GitHub وJira وخطوط CI/CD",
+                "توفر رؤى قابلة للتنفيذ لقادة الهندسة",
+                "قللت وقت النشر بنسبة 40% للمستخدمين الأوائل"
             ],
             technologies: ["TypeScript", "Next.js", "PostgreSQL", "Chart.js", "Docker"]
         },
         {
             id: 3,
-            name: "AI Resume Builder",
-            description: "ML-powered resume optimization tool with ATS compatibility checking",
-            url: "https://github.com/alexchen/ai-resume",
+            name: "منشئ السيرة الذاتية بالذكاء الاصطناعي",
+            description: "أداة تحسين السيرة الذاتية المدعومة بالتعلم الآلي مع فحص التوافق مع ATS",
+            url: "https://github.com/mohammedali/ai-resume",
             startDate: "2024-01",
             endDate: null,
             highlights: [
-                "Uses GPT-4 for intelligent content suggestions",
-                "ATS score optimization with real-time feedback",
-                "Supports multiple resume templates and formats"
+                "يستخدم GPT-4 لاقتراحات المحتوى الذكية",
+                "تحسين نقاط ATS مع تغذية راجعة فورية",
+                "يدعم قوالب وتنسيقات متعددة للسيرة الذاتية"
             ],
             technologies: ["Python", "FastAPI", "React", "OpenAI API", "PostgreSQL"]
         }
@@ -141,302 +141,302 @@ export const mockProfile = {
     education: [
         {
             id: 1,
-            degree: "Master of Science in Computer Science",
-            institution: "Stanford University",
-            location: "Stanford, CA",
+            degree: "ماجستير علوم الحاسب",
+            institution: "جامعة الملك سعود",
+            location: "الرياض، السعودية",
             startDate: "2014",
             endDate: "2016",
             gpa: "3.9",
-            honors: "Dean's List, Graduate Research Fellowship",
-            coursework: ["Distributed Systems", "Machine Learning", "Advanced Algorithms", "Cloud Computing"]
+            honors: "قائمة الشرف، زمالة البحث العلمي",
+            coursework: ["الأنظمة الموزعة", "التعلم الآلي", "الخوارزميات المتقدمة", "الحوسبة السحابية"]
         },
         {
             id: 2,
-            degree: "Bachelor of Science in Computer Engineering",
-            institution: "University of California, Berkeley",
-            location: "Berkeley, CA",
+            degree: "بكالوريوس هندسة الحاسب",
+            institution: "جامعة الملك فهد للبترول والمعادن",
+            location: "الظهران، السعودية",
             startDate: "2010",
             endDate: "2014",
             gpa: "3.7",
-            honors: "Magna Cum Laude, ACM Programming Competition Winner",
-            coursework: ["Data Structures", "Operating Systems", "Computer Architecture", "Software Engineering"]
+            honors: "بامتياز مع مرتبة الشرف، فائز بمسابقة ACM للبرمجة",
+            coursework: ["هياكل البيانات", "أنظمة التشغيل", "هندسة الحاسب", "هندسة البرمجيات"]
         }
     ],
     skills: [
-        { id: 1, name: "JavaScript/TypeScript", category: "Languages", proficiency: "Expert" },
-        { id: 2, name: "Python", category: "Languages", proficiency: "Expert" },
-        { id: 3, name: "Go", category: "Languages", proficiency: "Advanced" },
-        { id: 4, name: "React/Next.js", category: "Frontend", proficiency: "Expert" },
-        { id: 5, name: "Node.js", category: "Backend", proficiency: "Expert" },
-        { id: 6, name: "AWS", category: "Cloud", proficiency: "Expert" },
-        { id: 7, name: "Kubernetes", category: "DevOps", proficiency: "Advanced" },
-        { id: 8, name: "PostgreSQL", category: "Databases", proficiency: "Expert" },
-        { id: 9, name: "GraphQL", category: "APIs", proficiency: "Advanced" },
-        { id: 10, name: "Docker", category: "DevOps", proficiency: "Expert" },
-        { id: 11, name: "Terraform", category: "Infrastructure", proficiency: "Advanced" },
-        { id: 12, name: "CI/CD", category: "DevOps", proficiency: "Expert" }
+        { id: 1, name: "JavaScript/TypeScript", category: "لغات البرمجة", proficiency: "خبير" },
+        { id: 2, name: "Python", category: "لغات البرمجة", proficiency: "خبير" },
+        { id: 3, name: "Go", category: "لغات البرمجة", proficiency: "متقدم" },
+        { id: 4, name: "React/Next.js", category: "الواجهة الأمامية", proficiency: "خبير" },
+        { id: 5, name: "Node.js", category: "الخادم", proficiency: "خبير" },
+        { id: 6, name: "AWS", category: "السحابة", proficiency: "خبير" },
+        { id: 7, name: "Kubernetes", category: "DevOps", proficiency: "متقدم" },
+        { id: 8, name: "PostgreSQL", category: "قواعد البيانات", proficiency: "خبير" },
+        { id: 9, name: "GraphQL", category: "واجهات البرمجة", proficiency: "متقدم" },
+        { id: 10, name: "Docker", category: "DevOps", proficiency: "خبير" },
+        { id: 11, name: "Terraform", category: "البنية التحتية", proficiency: "متقدم" },
+        { id: 12, name: "CI/CD", category: "DevOps", proficiency: "خبير" }
     ],
     awards: [
         {
             id: 1,
-            name: "Engineering Excellence Award",
-            issuer: "TechCorp Innovation",
+            name: "جائزة التميز الهندسي",
+            issuer: "شركة التقنية المتقدمة",
             date: "2023",
-            description: "Recognized for outstanding technical leadership and innovation"
+            description: "تقديراً للقيادة التقنية المتميزة والابتكار"
         },
         {
             id: 2,
-            name: "Best Technical Talk",
-            issuer: "KubeCon North America",
+            name: "أفضل محاضرة تقنية",
+            issuer: "KubeCon الشرق الأوسط",
             date: "2022",
-            description: "Presented 'Scaling Kubernetes in Production: Lessons from 10M Users'"
+            description: "قدمت 'توسيع Kubernetes في الإنتاج: دروس من 10 مليون مستخدم'"
         },
         {
             id: 3,
-            name: "Open Source Contributor Award",
+            name: "جائزة المساهم في المصادر المفتوحة",
             issuer: "GitHub",
             date: "2021",
-            description: "Top 100 contributors in cloud infrastructure category"
+            description: "ضمن أفضل 100 مساهم في فئة البنية التحتية السحابية"
         }
     ],
     languages: [
-        { id: 1, name: "English", proficiency: "Native" },
-        { id: 2, name: "Mandarin Chinese", proficiency: "Native" },
-        { id: 3, name: "Spanish", proficiency: "Conversational" }
+        { id: 1, name: "العربية", proficiency: "اللغة الأم" },
+        { id: 2, name: "الإنجليزية", proficiency: "طلاقة" },
+        { id: 3, name: "الفرنسية", proficiency: "محادثة" }
     ],
     industryExperience: [
-        { id: 1, industry: "FinTech", years: 3, description: "Payment processing and financial data analytics" },
-        { id: 2, industry: "SaaS", years: 5, description: "B2B software platforms and enterprise solutions" },
-        { id: 3, industry: "E-commerce", years: 2, description: "High-traffic retail platforms and inventory systems" }
+        { id: 1, industry: "التقنية المالية", years: 3, description: "معالجة المدفوعات وتحليلات البيانات المالية" },
+        { id: 2, industry: "البرمجيات كخدمة", years: 5, description: "منصات B2B وحلول المؤسسات" },
+        { id: 3, industry: "التجارة الإلكترونية", years: 2, description: "منصات البيع بالتجزئة عالية الحركة وأنظمة المخزون" }
     ]
 };
 
-// Sample job descriptions for demo
+// أوصاف وظيفية نموذجية للعرض التجريبي
 export const sampleJobDescriptions = [
     {
         id: 1,
-        title: "Staff Software Engineer",
-        company: "Meta",
-        description: `About the Role:
-We are looking for a Staff Software Engineer to join our Infrastructure team. You will be responsible for designing and implementing scalable distributed systems that power our products serving billions of users.
+        title: "مهندس برمجيات رئيسي",
+        company: "أرامكو الرقمية",
+        description: `عن الدور:
+نبحث عن مهندس برمجيات رئيسي للانضمام إلى فريق البنية التحتية. ستكون مسؤولاً عن تصميم وتنفيذ أنظمة موزعة قابلة للتوسع تدعم منتجاتنا التي تخدم ملايين المستخدمين.
 
-Requirements:
-- 8+ years of software engineering experience
-- Expert-level knowledge of distributed systems and microservices
-- Experience with cloud platforms (AWS, GCP, or Azure)
-- Strong proficiency in Python, Java, or C++
-- Experience with Kubernetes and container orchestration
-- Track record of leading technical projects and mentoring engineers
-- MS/PhD in Computer Science or related field preferred
+المتطلبات:
+- خبرة 8+ سنوات في هندسة البرمجيات
+- معرفة خبيرة بالأنظمة الموزعة والخدمات المصغرة
+- خبرة مع منصات السحابة (AWS أو GCP أو Azure)
+- إتقان قوي في Python أو Java أو Go
+- خبرة مع Kubernetes وتنسيق الحاويات
+- سجل حافل في قيادة المشاريع التقنية وإرشاد المهندسين
+- ماجستير/دكتوراه في علوم الحاسب أو مجال ذي صلة (مفضل)
 
-Nice to Have:
-- Experience with ML infrastructure
-- Open source contributions
-- Public speaking experience
+مهارات إضافية مرغوبة:
+- خبرة في بنية التعلم الآلي
+- مساهمات في المصادر المفتوحة
+- خبرة في الإلقاء والعروض التقديمية
 
-What We Offer:
-- Competitive salary and equity
-- Comprehensive health benefits
-- Flexible work arrangements
-- Professional development budget`
+ما نقدمه:
+- راتب تنافسي وحوافز
+- تأمين صحي شامل
+- ترتيبات عمل مرنة
+- ميزانية للتطوير المهني`
     },
     {
         id: 2,
-        title: "Senior Full Stack Developer",
-        company: "Stripe",
-        description: `About Stripe:
-Stripe is a technology company that builds economic infrastructure for the internet. We help millions of businesses accept payments and manage their operations.
+        title: "مطور Full Stack أول",
+        company: "شركة سلوشنز",
+        description: `عن الشركة:
+سلوشنز هي شركة تقنية تبني البنية التحتية الرقمية للأعمال. نساعد آلاف الشركات على قبول المدفوعات وإدارة عملياتها.
 
-The Role:
-Join our Developer Experience team to build tools that make it delightful for developers to integrate with Stripe's APIs.
+الدور:
+انضم إلى فريق تجربة المطور لبناء أدوات تجعل من السهل للمطورين التكامل مع واجهات برمجة التطبيقات الخاصة بنا.
 
-Requirements:
-- 5+ years of full-stack development experience
-- Strong expertise in React, TypeScript, and Node.js
-- Experience building and maintaining APIs at scale
-- Excellent understanding of web security best practices
-- Experience with PostgreSQL or similar databases
-- Strong communication and documentation skills
+المتطلبات:
+- خبرة 5+ سنوات في تطوير Full-stack
+- خبرة قوية في React وTypeScript وNode.js
+- خبرة في بناء وصيانة واجهات برمجة على نطاق واسع
+- فهم ممتاز لأفضل ممارسات أمان الويب
+- خبرة مع PostgreSQL أو قواعد بيانات مماثلة
+- مهارات تواصل وتوثيق قوية
 
-Bonus Points:
-- Experience with payment systems
-- Contributions to developer tools or SDKs
-- Experience with GraphQL
+نقاط إضافية:
+- خبرة مع أنظمة الدفع
+- مساهمات في أدوات المطورين أو SDKs
+- خبرة مع GraphQL
 
-Benefits:
-- Remote-first culture
-- Equity participation
-- Learning and development stipend
-- Wellness programs`
+المزايا:
+- ثقافة العمل عن بُعد
+- مشاركة في الأسهم
+- بدل التعلم والتطوير
+- برامج الصحة والعافية`
     },
     {
         id: 3,
-        title: "Engineering Manager - Platform",
-        company: "Airbnb",
-        description: `About the Team:
-The Platform team at Airbnb builds the foundational infrastructure and tools that enable our engineering organization to move fast while maintaining reliability.
+        title: "مدير هندسة - المنصة",
+        company: "شركة نيوم التقنية",
+        description: `عن الفريق:
+يبني فريق المنصة في نيوم التقنية البنية التحتية الأساسية والأدوات التي تمكّن مؤسستنا الهندسية من التحرك بسرعة مع الحفاظ على الموثوقية.
 
-What You'll Do:
-- Lead a team of 6-10 engineers building platform infrastructure
-- Define technical strategy and roadmap for platform services
-- Partner with product and design to deliver exceptional developer experience
-- Drive operational excellence and reliability improvements
+ماذا ستفعل:
+- قيادة فريق من 6-10 مهندسين يبنون بنية المنصة التحتية
+- تحديد الاستراتيجية التقنية وخارطة الطريق لخدمات المنصة
+- الشراكة مع المنتج والتصميم لتقديم تجربة مطور استثنائية
+- دفع التميز التشغيلي وتحسينات الموثوقية
 
-Requirements:
-- 7+ years of software engineering experience
-- 2+ years of engineering management experience
-- Experience building developer platforms or infrastructure
-- Strong technical background in distributed systems
-- Excellent communication and stakeholder management skills
-- Experience with agile methodologies
+المتطلبات:
+- خبرة 7+ سنوات في هندسة البرمجيات
+- خبرة 2+ سنوات في إدارة الهندسة
+- خبرة في بناء منصات المطورين أو البنية التحتية
+- خلفية تقنية قوية في الأنظمة الموزعة
+- مهارات تواصل وإدارة أصحاب المصلحة ممتازة
+- خبرة مع منهجيات Agile
 
-What We Value:
-- Servant leadership mindset
-- Data-driven decision making
-- Continuous improvement culture
+ما نقدره:
+- عقلية القيادة الخادمة
+- اتخاذ القرارات المبني على البيانات
+- ثقافة التحسين المستمر
 
-Compensation:
-- Competitive base salary: $250,000 - $350,000
-- Annual bonus and equity
-- Comprehensive benefits package`
+التعويضات:
+- راتب أساسي تنافسي: 50,000 - 70,000 ريال شهرياً
+- مكافأة سنوية وأسهم
+- حزمة مزايا شاملة`
     }
 ];
 
-// Sample generated resume output
+// مخرجات السيرة الذاتية المُنشأة النموذجية
 export const mockGeneratedResume = {
-    markdown: `# Alexandra Chen
-San Francisco, CA | alex.chen@example.com | +1 (555) 123-4567
-[LinkedIn](linkedin.com/in/alexchen) | [GitHub](github.com/alexchen) | [Portfolio](alexchen.dev)
+    markdown: `# محمد أحمد العلي
+الرياض، السعودية | mohammed.ali@example.com | +966 55 123 4567
+[LinkedIn](linkedin.com/in/mohammedali) | [GitHub](github.com/mohammedali) | [الموقع](mohammedali.dev)
 
-## Professional Summary
-Results-driven Senior Software Engineer with 8+ years of experience designing and implementing scalable distributed systems. Proven track record of leading technical initiatives that improved system performance by 60% and reduced infrastructure costs by $500K annually. Expert in cloud-native architectures, microservices, and developer experience optimization.
+## الملخص المهني
+مهندس برمجيات أول موجه بالنتائج مع خبرة تزيد عن 8 سنوات في تصميم وتنفيذ أنظمة موزعة قابلة للتوسع. سجل حافل في قيادة المبادرات التقنية التي حسّنت أداء النظام بنسبة 60% وخفضت تكاليف البنية التحتية بمقدار 500 ألف دولار سنوياً. خبير في البنى السحابية والخدمات المصغرة وتحسين تجربة المطور.
 
-## Technical Skills
-**Languages:** JavaScript, TypeScript, Python, Go
-**Frontend:** React, Next.js, GraphQL, D3.js
-**Backend:** Node.js, Express, FastAPI
-**Cloud & DevOps:** AWS (Solutions Architect Professional), GCP, Kubernetes, Docker, Terraform
-**Databases:** PostgreSQL, Redis, MongoDB
-**Tools:** Git, CI/CD, Kafka, Spark
+## المهارات التقنية
+**اللغات:** JavaScript، TypeScript، Python، Go
+**الواجهة الأمامية:** React، Next.js، GraphQL، D3.js
+**الخادم:** Node.js، Express، FastAPI
+**السحابة و DevOps:** AWS (Solutions Architect Professional)، GCP، Kubernetes، Docker، Terraform
+**قواعد البيانات:** PostgreSQL، Redis، MongoDB
+**الأدوات:** Git، CI/CD، Kafka، Spark
 
-## Professional Experience
+## الخبرة المهنية
 
-### Senior Software Engineer | TechCorp Innovation
-*San Francisco, CA | March 2021 - Present*
-- Architected event-driven microservices architecture serving 10M+ daily active users, reducing system latency by 60%
-- Led migration from monolithic to Kubernetes-based architecture, improving deployment frequency by 300%
-- Mentored team of 8 engineers, establishing coding standards that reduced code review time by 40%
-- Implemented auto-scaling strategies reducing annual infrastructure costs by $500K
+### مهندس برمجيات أول | شركة التقنية المتقدمة
+*الرياض، السعودية | مارس 2021 - الحاضر*
+- تصميم بنية خدمات مصغرة قائمة على الأحداث تخدم أكثر من 10 مليون مستخدم نشط يومياً، مما قلل زمن استجابة النظام بنسبة 60%
+- قيادة الانتقال من البنية الأحادية إلى البنية القائمة على Kubernetes، مما حسّن تكرار النشر بنسبة 300%
+- إرشاد فريق من 8 مهندسين وتأسيس معايير ترميز قللت وقت مراجعة الكود بنسبة 40%
+- تنفيذ استراتيجيات التوسع التلقائي مما خفض تكاليف البنية التحتية السنوية بمقدار 500 ألف دولار
 
-### Software Engineer | DataStream Analytics
-*Seattle, WA | June 2018 - February 2021*
-- Developed real-time analytics pipeline processing 1M+ events per second using Kafka and Spark
-- Created interactive dashboards used by 500+ enterprise clients, improving user engagement by 45%
-- Implemented ML-powered anomaly detection, reducing incident response time by 45%
+### مهندس برمجيات | شركة تحليلات البيانات
+*جدة، السعودية | يونيو 2018 - فبراير 2021*
+- تطوير خط تحليلات في الوقت الفعلي يعالج أكثر من مليون حدث في الثانية باستخدام Kafka و Spark
+- إنشاء لوحات تحكم تفاعلية يستخدمها أكثر من 500 عميل مؤسسي، مما حسّن تفاعل المستخدمين بنسبة 45%
+- تنفيذ كشف الشذوذ المدعوم بالتعلم الآلي، مما قلل وقت الاستجابة للحوادث بنسبة 45%
 
-## Key Projects
+## المشاريع الرئيسية
 
-### CloudScale - Infrastructure Automation Platform
-- Open-source platform with 2.5K+ GitHub stars, used by 50+ companies
-- Featured in AWS re:Invent community showcase
-- Built with Go, Terraform, AWS CDK, React, and GraphQL
+### منصة أتمتة البنية التحتية السحابية
+- منصة مفتوحة المصدر مع أكثر من 2,500 نجمة على GitHub، تستخدمها أكثر من 50 شركة
+- عُرضت في معرض مجتمع AWS re:Invent
+- بُنيت باستخدام Go، Terraform، AWS CDK، React، و GraphQL
 
-### DevMetrics - Engineering Productivity Dashboard
-- Real-time DORA metrics tracking integrated with GitHub, Jira, and CI/CD
-- Reduced time-to-deploy by 40% for early adopter organizations
+### لوحة إنتاجية الفرق الهندسية
+- تتبع مقاييس DORA في الوقت الفعلي متكاملة مع GitHub وJira وCI/CD
+- قللت وقت النشر بنسبة 40% للمنظمات المستخدمة الأولى
 
-## Education
+## التعليم
 
-**Master of Science in Computer Science** | Stanford University | 2016
-- GPA: 3.9 | Dean's List, Graduate Research Fellowship
+**ماجستير علوم الحاسب** | جامعة الملك سعود | 2016
+- معدل: 3.9 | قائمة الشرف، زمالة البحث العلمي
 
-**Bachelor of Science in Computer Engineering** | UC Berkeley | 2014
-- GPA: 3.7 | Magna Cum Laude, ACM Programming Competition Winner
+**بكالوريوس هندسة الحاسب** | جامعة الملك فهد للبترول والمعادن | 2014
+- معدل: 3.7 | بامتياز مع مرتبة الشرف، فائز بمسابقة ACM للبرمجة
 
-## Certifications
+## الشهادات
 - AWS Solutions Architect - Professional (2024)
 - Google Cloud Professional Cloud Architect (2023)
 - Certified Kubernetes Administrator (2023)
 
-## Awards & Recognition
-- Engineering Excellence Award, TechCorp Innovation (2023)
-- Best Technical Talk, KubeCon North America (2022)
-- GitHub Open Source Contributor Award (2021)`,
+## الجوائز والتقدير
+- جائزة التميز الهندسي، شركة التقنية المتقدمة (2023)
+- أفضل محاضرة تقنية، KubeCon الشرق الأوسط (2022)
+- جائزة المساهم في المصادر المفتوحة من GitHub (2021)`,
     matchScore: 92,
     aiMatchAnalysis: {
         strengths: [
-            "Extensive distributed systems experience matches job requirements",
-            "Strong cloud expertise with relevant certifications (AWS, GCP)",
-            "Proven leadership experience mentoring engineering teams",
-            "Track record of quantifiable impact on system performance"
+            "خبرة واسعة في الأنظمة الموزعة تتوافق مع متطلبات الوظيفة",
+            "خبرة سحابية قوية مع شهادات ذات صلة (AWS، GCP)",
+            "خبرة قيادية مثبتة في إرشاد الفرق الهندسية",
+            "سجل حافل بتأثير قابل للقياس على أداء النظام"
         ],
         matched_requirements: [
-            "8+ years of software engineering experience",
-            "Expert knowledge of distributed systems and microservices",
-            "Experience with AWS and GCP cloud platforms",
-            "Kubernetes expertise with CKA certification",
-            "Track record of leading technical projects",
-            "Experience mentoring engineers"
+            "خبرة 8+ سنوات في هندسة البرمجيات",
+            "معرفة خبيرة بالأنظمة الموزعة والخدمات المصغرة",
+            "خبرة مع منصات AWS وGCP السحابية",
+            "خبرة Kubernetes مع شهادة CKA",
+            "سجل حافل في قيادة المشاريع التقنية",
+            "خبرة في إرشاد المهندسين"
         ],
         gaps: [
-            "Could highlight more ML infrastructure experience",
-            "Consider adding specific C++ or Java projects if applicable"
+            "يمكن إبراز المزيد من خبرة بنية التعلم الآلي",
+            "فكر في إضافة مشاريع محددة بـ Java إن وجدت"
         ],
         recommendations: [
-            "Emphasize KubeCon speaking experience for public speaking requirement",
-            "Highlight open source contributions more prominently",
-            "Consider adding ML-related achievements if available"
+            "أبرز خبرة الإلقاء في KubeCon لمتطلب العروض التقديمية",
+            "أبرز مساهمات المصادر المفتوحة بشكل أكثر وضوحاً",
+            "فكر في إضافة إنجازات متعلقة بالتعلم الآلي إن توفرت"
         ]
     },
     downloadUrl: "/demo/download/resume.docx",
     pdfPreviewUrl: "/demo/preview/resume.pdf"
 };
 
-// Sample resume history
+// سجل السير الذاتية النموذجي
 export const mockResumeHistory = [
     {
         id: 1,
-        job_title: "Staff Software Engineer at Meta",
-        template: "professional",
+        job_title: "مهندس برمجيات رئيسي في أرامكو الرقمية",
+        template: "احترافي",
         match_score: 92,
         created_at: "2026-01-15T10:30:00Z",
-        job_description: "Staff Software Engineer position focused on distributed systems..."
+        job_description: "وظيفة مهندس برمجيات رئيسي متخصص في الأنظمة الموزعة..."
     },
     {
         id: 2,
-        job_title: "Senior Full Stack Developer at Stripe",
-        template: "modern",
+        job_title: "مطور Full Stack أول في سلوشنز",
+        template: "عصري",
         match_score: 88,
         created_at: "2026-01-14T14:45:00Z",
-        job_description: "Senior Full Stack Developer for Developer Experience team..."
+        job_description: "مطور Full Stack أول لفريق تجربة المطور..."
     },
     {
         id: 3,
-        job_title: "Engineering Manager at Airbnb",
-        template: "professional",
+        job_title: "مدير هندسة في نيوم التقنية",
+        template: "احترافي",
         match_score: 85,
         created_at: "2026-01-12T09:15:00Z",
-        job_description: "Engineering Manager - Platform team leadership role..."
+        job_description: "مدير هندسة - دور قيادي لفريق المنصة..."
     },
     {
         id: 4,
-        job_title: "Principal Engineer at Netflix",
-        template: "creative",
+        job_title: "مهندس رئيسي في STC",
+        template: "إبداعي",
         match_score: 90,
         created_at: "2026-01-10T16:20:00Z",
-        job_description: "Principal Engineer for streaming infrastructure..."
+        job_description: "مهندس رئيسي للبنية التحتية السحابية..."
     },
     {
         id: 5,
-        job_title: "Tech Lead at Shopify",
-        template: "modern",
+        job_title: "قائد تقني في زين",
+        template: "عصري",
         match_score: 87,
         created_at: "2026-01-08T11:00:00Z",
-        job_description: "Tech Lead for e-commerce platform services..."
+        job_description: "قائد تقني لخدمات منصة الاتصالات..."
     }
 ];
 
-// Sample history stats
+// إحصائيات السجل النموذجية
 export const mockHistoryStats = {
     total_resumes: 12,
     avg_match_score: 88.5,
@@ -444,15 +444,15 @@ export const mockHistoryStats = {
     top_match_score: 95
 };
 
-// Sample selection preview
+// معاينة الاختيار النموذجية
 export const mockSelectionPreview = {
     experience: [
-        { title: "Senior Software Engineer", company: "TechCorp Innovation" },
-        { title: "Software Engineer", company: "DataStream Analytics" }
+        { title: "مهندس برمجيات أول", company: "شركة التقنية المتقدمة" },
+        { title: "مهندس برمجيات", company: "شركة تحليلات البيانات" }
     ],
     projects: [
-        { name: "CloudScale - Infrastructure Automation Platform" },
-        { name: "DevMetrics - Engineering Productivity Dashboard" }
+        { name: "منصة أتمتة البنية التحتية السحابية" },
+        { name: "لوحة إنتاجية الفرق الهندسية" }
     ],
     skills: [
         { name: "JavaScript/TypeScript" },
@@ -467,9 +467,9 @@ export const mockSelectionPreview = {
     ]
 };
 
-// Templates available
+// القوالب المتاحة
 export const mockTemplates = [
-    { name: "professional", label: "Professional", description: "Clean, traditional format ideal for corporate roles" },
-    { name: "modern", label: "Modern", description: "Contemporary design with balanced white space" },
-    { name: "creative", label: "Creative", description: "Stand out with unique formatting and style" }
+    { name: "professional", label: "احترافي", description: "تصميم نظيف وتقليدي مثالي للوظائف المؤسسية" },
+    { name: "modern", label: "عصري", description: "تصميم معاصر مع مساحات بيضاء متوازنة" },
+    { name: "creative", label: "إبداعي", description: "تميّز بتنسيق وأسلوب فريد" }
 ];

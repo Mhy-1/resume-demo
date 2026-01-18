@@ -12,14 +12,14 @@ import { profileApi } from '../../services/api';
 import '../../styles/Profile.css';
 
 const sections = [
-    { id: 'personal', label: 'Personal Info', icon: 'user' },
-    { id: 'certifications', label: 'Certifications', icon: 'award' },
-    { id: 'experience', label: 'Experience', icon: 'briefcase' },
-    { id: 'projects', label: 'Projects', icon: 'code' },
-    { id: 'education', label: 'Education', icon: 'graduation' },
-    { id: 'skills', label: 'Skills', icon: 'tool' },
-    { id: 'awards', label: 'Awards', icon: 'trophy' },
-    { id: 'industryExperience', label: 'Industry Experience', icon: 'building' }
+    { id: 'personal', label: 'المعلومات الشخصية', icon: 'user' },
+    { id: 'certifications', label: 'الشهادات', icon: 'award' },
+    { id: 'experience', label: 'الخبرة', icon: 'briefcase' },
+    { id: 'projects', label: 'المشاريع', icon: 'code' },
+    { id: 'education', label: 'التعليم', icon: 'graduation' },
+    { id: 'skills', label: 'المهارات', icon: 'tool' },
+    { id: 'awards', label: 'الجوائز', icon: 'trophy' },
+    { id: 'industryExperience', label: 'خبرة القطاع', icon: 'building' }
 ];
 
 export default function ProfileManager() {
@@ -52,7 +52,7 @@ export default function ProfileManager() {
     };
 
     const renderSection = () => {
-        if (loading) return <div className="section-loading">Loading profile...</div>;
+        if (loading) return <div className="section-loading">جاري تحميل الملف الشخصي...</div>;
         if (error) return <div className="section-error">{error}</div>;
 
         const sectionProps = { profile, onRefresh: refreshSection };

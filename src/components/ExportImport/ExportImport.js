@@ -25,9 +25,9 @@ export default function ExportImport() {
             window.URL.revokeObjectURL(url);
             document.body.removeChild(a);
 
-            setMessage('Profile exported successfully!');
+            setMessage('تم تصدير الملف الشخصي بنجاح!');
         } catch (err) {
-            setError('Failed to export profile');
+            setError('فشل تصدير الملف الشخصي');
             console.error(err);
         } finally {
             setLoading(false);
@@ -39,7 +39,7 @@ export default function ExportImport() {
         if (!file) return;
 
         if (!file.name.endsWith('.json')) {
-            setError('Please select a valid JSON file');
+            setError('يرجى اختيار ملف JSON صالح');
             return;
         }
 
@@ -53,7 +53,7 @@ export default function ExportImport() {
                 const data = JSON.parse(event.target.result);
                 setImportPreview(data);
             } catch (err) {
-                setError('Invalid JSON file format');
+                setError('تنسيق ملف JSON غير صالح');
                 setImportFile(null);
             }
         };
@@ -62,7 +62,7 @@ export default function ExportImport() {
 
     const handleImportProfile = async () => {
         if (!importFile) {
-            setError('Please select a file to import');
+            setError('يرجى اختيار ملف للاستيراد');
             return;
         }
 
@@ -72,7 +72,7 @@ export default function ExportImport() {
             setMessage(null);
 
             const response = await exportApi.importProfile(importFile);
-            setMessage(`Profile imported successfully! ${response.data.imported_count || 0} items imported.`);
+            setMessage(`تم استيراد الملف الشخصي بنجاح! تم استيراد ${response.data.imported_count || 0} عناصر.`);
             setImportFile(null);
             setImportPreview(null);
 
@@ -80,7 +80,7 @@ export default function ExportImport() {
             const fileInput = document.getElementById('import-file-input');
             if (fileInput) fileInput.value = '';
         } catch (err) {
-            setError(err.message || 'Failed to import profile');
+            setError(err.message || 'فشل استيراد الملف الشخصي');
             console.error(err);
         } finally {
             setLoading(false);
@@ -95,6 +95,19 @@ export default function ExportImport() {
 
         const fileInput = document.getElementById('import-file-input');
         if (fileInput) fileInput.value = '';
+    };
+
+    // ترجمة أسماء الأقسام
+    const sectionLabels = {
+        certifications: 'الشهادات',
+        experience: 'الخبرة',
+        projects: 'المشاريع',
+        education: 'التعليم',
+        skills: 'المهارات',
+        awards: 'الجوائز',
+        languages: 'اللغات',
+        personalInfo: 'المعلومات الشخصية',
+        industryExperience: 'خبرة القطاع'
     };
 
     const countItems = (importData) => {
@@ -113,9 +126,9 @@ export default function ExportImport() {
     return (
         <div className="export-import-container">
             <div className="export-import-header">
-                <h2 className="export-import-title">Export & Import Profile</h2>
+                <h2 className="export-import-title">تصدير واستيراد الملف الشخصي</h2>
                 <p className="export-import-subtitle">
-                    Backup your profile data or migrate to another system
+                    احفظ نسخة احتياطية من بياناتك أو انقلها إلى نظام آخر
                 </p>
             </div>
 
@@ -150,29 +163,29 @@ export default function ExportImport() {
                             <line x1="12" y1="3" x2="12" y2="15" />
                         </svg>
                     </div>
-                    <h3 className="section-title">Export Profile</h3>
+                    <h3 className="section-title">تصدير الملف الشخصي</h3>
                     <p className="section-description">
-                        Download your complete profile data as a JSON file.
-                        This includes all your certifications, experience, projects, education, skills, awards, and languages.
+                        قم بتحميل بيانات ملفك الشخصي الكاملة كملف JSON.
+                        يشمل ذلك جميع الشهادات والخبرات والمشاريع والتعليم والمهارات والجوائز واللغات.
                     </p>
                     <div className="section-features">
                         <div className="feature-item">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                 <polyline points="20 6 9 17 4 12" />
                             </svg>
-                            <span>Complete profile backup</span>
+                            <span>نسخة احتياطية كاملة للملف الشخصي</span>
                         </div>
                         <div className="feature-item">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                 <polyline points="20 6 9 17 4 12" />
                             </svg>
-                            <span>JSON format for compatibility</span>
+                            <span>تنسيق JSON للتوافق</span>
                         </div>
                         <div className="feature-item">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                 <polyline points="20 6 9 17 4 12" />
                             </svg>
-                            <span>Easy data migration</span>
+                            <span>سهولة نقل البيانات</span>
                         </div>
                     </div>
                     <button
@@ -183,7 +196,7 @@ export default function ExportImport() {
                         {loading ? (
                             <>
                                 <div className="spinner"></div>
-                                Exporting...
+                                جاري التصدير...
                             </>
                         ) : (
                             <>
@@ -192,7 +205,7 @@ export default function ExportImport() {
                                     <polyline points="17 8 12 3 7 8" />
                                     <line x1="12" y1="3" x2="12" y2="15" />
                                 </svg>
-                                Export Profile
+                                تصدير الملف الشخصي
                             </>
                         )}
                     </button>
@@ -207,29 +220,29 @@ export default function ExportImport() {
                             <line x1="12" y1="15" x2="12" y2="3" />
                         </svg>
                     </div>
-                    <h3 className="section-title">Import Profile</h3>
+                    <h3 className="section-title">استيراد الملف الشخصي</h3>
                     <p className="section-description">
-                        Upload a previously exported JSON file to restore your profile data.
-                        This will merge with your existing data.
+                        قم برفع ملف JSON تم تصديره مسبقاً لاستعادة بيانات ملفك الشخصي.
+                        سيتم دمجها مع البيانات الحالية.
                     </p>
                     <div className="section-features">
                         <div className="feature-item">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                 <polyline points="20 6 9 17 4 12" />
                             </svg>
-                            <span>Quick profile restoration</span>
+                            <span>استعادة سريعة للملف الشخصي</span>
                         </div>
                         <div className="feature-item">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                 <polyline points="20 6 9 17 4 12" />
                             </svg>
-                            <span>Preview before importing</span>
+                            <span>معاينة قبل الاستيراد</span>
                         </div>
                         <div className="feature-item">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                 <polyline points="20 6 9 17 4 12" />
                             </svg>
-                            <span>Merges with existing data</span>
+                            <span>دمج مع البيانات الحالية</span>
                         </div>
                     </div>
 
@@ -247,23 +260,23 @@ export default function ExportImport() {
                                 <polyline points="17 8 12 3 7 8" />
                                 <line x1="12" y1="3" x2="12" y2="15" />
                             </svg>
-                            <span>{importFile ? importFile.name : 'Choose JSON file'}</span>
+                            <span>{importFile ? importFile.name : 'اختر ملف JSON'}</span>
                         </label>
                     </div>
 
                     {importPreview && (
                         <div className="import-preview">
-                            <h4 className="preview-subtitle">Import Preview</h4>
+                            <h4 className="preview-subtitle">معاينة الاستيراد</h4>
                             <div className="preview-stats">
                                 <div className="preview-stat">
-                                    <span className="preview-stat-label">Total Items</span>
+                                    <span className="preview-stat-label">إجمالي العناصر</span>
                                     <span className="preview-stat-value">{countItems(importPreview)}</span>
                                 </div>
                                 {(importPreview.data?.personalInfo || importPreview.personalInfo) && (
                                     <div className="preview-stat">
-                                        <span className="preview-stat-label">Personal Info</span>
+                                        <span className="preview-stat-label">المعلومات الشخصية</span>
                                         <span className="preview-stat-value">
-                                            {(importPreview.data?.personalInfo?.name || importPreview.personalInfo?.name) || 'Included'}
+                                            {(importPreview.data?.personalInfo?.name || importPreview.personalInfo?.name) || 'متضمنة'}
                                         </span>
                                     </div>
                                 )}
@@ -274,7 +287,7 @@ export default function ExportImport() {
                                         return (
                                             <div key={key} className="preview-section-item">
                                                 <span className="preview-section-name">
-                                                    {key.charAt(0).toUpperCase() + key.slice(1).replace(/([A-Z])/g, ' $1')}
+                                                    {sectionLabels[key] || key}
                                                 </span>
                                                 <span className="preview-section-count">{value.length}</span>
                                             </div>
@@ -293,7 +306,7 @@ export default function ExportImport() {
                                 onClick={handleCancelImport}
                                 disabled={loading}
                             >
-                                Cancel
+                                إلغاء
                             </button>
                         )}
                         <button
@@ -304,7 +317,7 @@ export default function ExportImport() {
                             {loading ? (
                                 <>
                                     <div className="spinner"></div>
-                                    Importing...
+                                    جاري الاستيراد...
                                 </>
                             ) : (
                                 <>
@@ -313,7 +326,7 @@ export default function ExportImport() {
                                         <polyline points="7 10 12 15 17 10" />
                                         <line x1="12" y1="15" x2="12" y2="3" />
                                     </svg>
-                                    Import Profile
+                                    استيراد الملف الشخصي
                                 </>
                             )}
                         </button>

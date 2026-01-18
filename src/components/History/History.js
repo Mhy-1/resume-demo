@@ -26,7 +26,7 @@ export default function History() {
             setTotalPages(Math.ceil((response.data.total || 0) / itemsPerPage));
             setError(null);
         } catch (err) {
-            setError('Failed to load resume history');
+            setError('فشل تحميل سجل السير الذاتية');
             console.error(err);
         } finally {
             setLoading(false);
@@ -38,7 +38,7 @@ export default function History() {
             const response = await historyApi.getStats();
             setStats(response.data);
         } catch (err) {
-            console.error('Failed to load stats:', err);
+            console.error('فشل تحميل الإحصائيات:', err);
         }
     };
 
@@ -47,13 +47,13 @@ export default function History() {
             const response = await historyApi.getResume(resumeId);
             setSelectedResume(response.data);
         } catch (err) {
-            setError('Failed to load resume details');
+            setError('فشل تحميل تفاصيل السيرة الذاتية');
             console.error(err);
         }
     };
 
     const handleDeleteResume = async (resumeId) => {
-        if (!window.confirm('Are you sure you want to delete this resume?')) {
+        if (!window.confirm('هل أنت متأكد من حذف هذه السيرة الذاتية؟')) {
             return;
         }
 
@@ -65,7 +65,7 @@ export default function History() {
             }
             await loadStats();
         } catch (err) {
-            setError('Failed to delete resume');
+            setError('فشل حذف السيرة الذاتية');
             console.error(err);
         }
     };
@@ -82,14 +82,14 @@ export default function History() {
             window.URL.revokeObjectURL(url);
             document.body.removeChild(a);
         } catch (err) {
-            setError('Failed to download resume');
+            setError('فشل تحميل السيرة الذاتية');
             console.error(err);
         }
     };
 
     const formatDate = (dateString) => {
         const date = new Date(dateString);
-        return date.toLocaleDateString('en-US', {
+        return date.toLocaleDateString('ar-SA', {
             year: 'numeric',
             month: 'short',
             day: 'numeric',
@@ -106,7 +106,7 @@ export default function History() {
     if (loading && resumes.length === 0) {
         return (
             <div className="history-container">
-                <div className="history-loading">Loading resume history...</div>
+                <div className="history-loading">جاري تحميل سجل السير الذاتية...</div>
             </div>
         );
     }
@@ -115,17 +115,17 @@ export default function History() {
         <div className="history-container">
             <div className="history-header">
                 <div>
-                    <h2 className="history-title">Resume History</h2>
-                    <p className="history-subtitle">View and manage your generated resumes</p>
+                    <h2 className="history-title">سجل السير الذاتية</h2>
+                    <p className="history-subtitle">عرض وإدارة السير الذاتية المُنشأة</p>
                 </div>
                 {stats && (
                     <div className="history-stats">
                         <div className="stat-item">
-                            <span className="stat-label">Total Resumes</span>
+                            <span className="stat-label">إجمالي السير الذاتية</span>
                             <span className="stat-value">{stats.total_resumes}</span>
                         </div>
                         <div className="stat-item">
-                            <span className="stat-label">Avg Match Score</span>
+                            <span className="stat-label">متوسط نسبة التطابق</span>
                             <span className="stat-value">{stats.avg_match_score?.toFixed(1)}%</span>
                         </div>
                     </div>
@@ -151,9 +151,9 @@ export default function History() {
                                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                                 <polyline points="14 2 14 8 20 8" />
                             </svg>
-                            <h3 className="empty-state-title">No Resumes Yet</h3>
+                            <h3 className="empty-state-title">لا توجد سير ذاتية بعد</h3>
                             <p className="empty-state-description">
-                                Generate your first resume to see it here
+                                أنشئ سيرتك الذاتية الأولى لتظهر هنا
                             </p>
                         </div>
                     ) : (
@@ -167,7 +167,7 @@ export default function History() {
                                     <div className="resume-card-header">
                                         <div className="resume-card-info">
                                             <h3 className="resume-card-title">
-                                                {resume.job_title || 'Untitled Resume'}
+                                                {resume.job_title || 'سيرة ذاتية بدون عنوان'}
                                             </h3>
                                             <p className="resume-card-date">
                                                 {formatDate(resume.created_at)}
@@ -177,7 +177,7 @@ export default function History() {
                                             <button
                                                 className="action-button download"
                                                 onClick={() => handleDownload(resume.id, resume.job_title)}
-                                                title="Download DOCX"
+                                                title="تحميل DOCX"
                                             >
                                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -188,7 +188,7 @@ export default function History() {
                                             <button
                                                 className="action-button delete"
                                                 onClick={() => handleDeleteResume(resume.id)}
-                                                title="Delete"
+                                                title="حذف"
                                             >
                                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                                     <polyline points="3 6 5 6 21 6" />
@@ -211,7 +211,7 @@ export default function History() {
                                                     <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
                                                     <polyline points="22 4 12 14.01 9 11.01" />
                                                 </svg>
-                                                <span>{resume.match_score}% match</span>
+                                                <span>{resume.match_score}% تطابق</span>
                                             </div>
                                         )}
                                     </div>
@@ -231,17 +231,17 @@ export default function History() {
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                             <polyline points="15 18 9 12 15 6" />
                                         </svg>
-                                        Previous
+                                        السابق
                                     </button>
                                     <span className="pagination-info">
-                                        Page {currentPage} of {totalPages}
+                                        صفحة {currentPage} من {totalPages}
                                     </span>
                                     <button
                                         className="pagination-button"
                                         onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                                         disabled={currentPage === totalPages}
                                     >
-                                        Next
+                                        التالي
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                             <polyline points="9 18 15 12 9 6" />
                                         </svg>
@@ -255,11 +255,11 @@ export default function History() {
                 {selectedResume && (
                     <div className="history-preview">
                         <div className="preview-header">
-                            <h3 className="preview-title">Resume Preview</h3>
+                            <h3 className="preview-title">معاينة السيرة الذاتية</h3>
                             <button
                                 className="preview-close"
                                 onClick={() => setSelectedResume(null)}
-                                title="Close preview"
+                                title="إغلاق المعاينة"
                             >
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                     <line x1="18" y1="6" x2="6" y2="18" />

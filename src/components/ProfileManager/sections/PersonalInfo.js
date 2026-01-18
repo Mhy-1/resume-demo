@@ -32,10 +32,10 @@ export default function PersonalInfo({ profile, onRefresh }) {
         setMessage(null);
         try {
             await profileApi.updatePersonalInfo(formData);
-            setMessage({ type: 'success', text: 'Personal info saved successfully!' });
+            setMessage({ type: 'success', text: 'تم حفظ المعلومات الشخصية بنجاح!' });
             onRefresh('personal');
         } catch (err) {
-            setMessage({ type: 'error', text: 'Failed to save personal info' });
+            setMessage({ type: 'error', text: 'فشل في حفظ المعلومات الشخصية' });
         } finally {
             setSaving(false);
         }
@@ -44,57 +44,57 @@ export default function PersonalInfo({ profile, onRefresh }) {
     return (
         <div className="section-container">
             <div className="section-header">
-                <h2 className="section-title">Personal Information</h2>
+                <h2 className="section-title">المعلومات الشخصية</h2>
             </div>
 
             <form onSubmit={handleSubmit} className="personal-form">
                 <div className="form-grid">
                     <div className="form-group">
-                        <label className="form-label">Full Name</label>
+                        <label className="form-label">الاسم الكامل</label>
                         <input
                             type="text"
                             name="name"
                             className="form-input"
                             value={formData.name || ''}
                             onChange={handleChange}
-                            placeholder="John Doe"
+                            placeholder="محمد أحمد"
                         />
                     </div>
                     <div className="form-group">
-                        <label className="form-label">Email</label>
+                        <label className="form-label">البريد الإلكتروني</label>
                         <input
                             type="email"
                             name="email"
                             className="form-input"
                             value={formData.email || ''}
                             onChange={handleChange}
-                            placeholder="john@example.com"
+                            placeholder="mohammed@example.com"
                         />
                     </div>
                     <div className="form-group">
-                        <label className="form-label">Phone</label>
+                        <label className="form-label">رقم الهاتف</label>
                         <input
                             type="tel"
                             name="phone"
                             className="form-input"
                             value={formData.phone || ''}
                             onChange={handleChange}
-                            placeholder="+1 (555) 123-4567"
+                            placeholder="+966 50 123 4567"
                         />
                     </div>
                     <div className="form-group">
-                        <label className="form-label">Location</label>
+                        <label className="form-label">الموقع</label>
                         <input
                             type="text"
                             name="location"
                             className="form-input"
                             value={formData.location || ''}
                             onChange={handleChange}
-                            placeholder="City, Country"
+                            placeholder="المدينة، الدولة"
                         />
                     </div>
                     <div className="form-group">
-                        <label className="form-label">LinkedIn URL</label>
+                        <label className="form-label">رابط LinkedIn</label>
                         <input
                             type="url"
                             name="linkedin_url"
@@ -105,7 +105,7 @@ export default function PersonalInfo({ profile, onRefresh }) {
                         />
                     </div>
                     <div className="form-group">
-                        <label className="form-label">GitHub URL</label>
+                        <label className="form-label">رابط GitHub</label>
                         <input
                             type="url"
                             name="github_url"
@@ -116,7 +116,7 @@ export default function PersonalInfo({ profile, onRefresh }) {
                         />
                     </div>
                     <div className="form-group full-width">
-                        <label className="form-label">Portfolio URL</label>
+                        <label className="form-label">رابط معرض الأعمال</label>
                         <input
                             type="url"
                             name="portfolio_url"
@@ -127,13 +127,13 @@ export default function PersonalInfo({ profile, onRefresh }) {
                         />
                     </div>
                     <div className="form-group full-width">
-                        <label className="form-label">Professional Summary</label>
+                        <label className="form-label">الملخص المهني</label>
                         <textarea
                             name="professional_summary"
                             className="form-textarea"
                             value={formData.professional_summary || ''}
                             onChange={handleChange}
-                            placeholder="Brief professional summary highlighting your key skills and experience..."
+                            placeholder="ملخص مهني موجز يبرز مهاراتك وخبراتك الرئيسية..."
                             rows="4"
                         />
                     </div>
@@ -147,7 +147,7 @@ export default function PersonalInfo({ profile, onRefresh }) {
 
                 <div className="form-actions">
                     <button type="submit" className="save-button" disabled={saving}>
-                        {saving ? 'Saving...' : 'Save Changes'}
+                        {saving ? 'جاري الحفظ...' : 'حفظ التغييرات'}
                     </button>
                 </div>
             </form>

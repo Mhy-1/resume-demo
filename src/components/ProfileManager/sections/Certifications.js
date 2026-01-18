@@ -4,27 +4,27 @@ import AddEditModal from '../shared/AddEditModal';
 import ItemCard from '../shared/ItemCard';
 
 const certificationFields = [
-    { name: 'name', label: 'Certification Name', type: 'text', required: true, placeholder: 'AWS Solutions Architect' },
+    { name: 'name', label: 'اسم الشهادة', type: 'text', required: true, placeholder: 'AWS Solutions Architect' },
     {
         name: 'cert_type',
-        label: 'Type',
+        label: 'النوع',
         type: 'select',
         required: true,
         options: [
-            { value: 'certification', label: 'Professional Certification (Exam-Based)' },
-            { value: 'course', label: 'Course Completion Certificate' },
-            { value: 'program', label: 'Skills Development Program' },
-            { value: 'license', label: 'Professional License' },
-            { value: 'bootcamp', label: 'Bootcamp / Intensive Program' }
+            { value: 'certification', label: 'شهادة مهنية (امتحان)' },
+            { value: 'course', label: 'شهادة إتمام دورة' },
+            { value: 'program', label: 'برنامج تطوير مهارات' },
+            { value: 'license', label: 'رخصة مهنية' },
+            { value: 'bootcamp', label: 'برنامج تدريبي مكثف' }
         ]
     },
-    { name: 'issuer', label: 'Issuing Organization', type: 'text', placeholder: 'Amazon Web Services' },
-    { name: 'issue_date', label: 'Issue Date', type: 'month', placeholder: '2023-05' },
-    { name: 'expiry_date', label: 'Expiry Date', type: 'month', placeholder: '2026-05' },
-    { name: 'credential_id', label: 'Credential ID', type: 'text', placeholder: 'ABC123XYZ' },
-    { name: 'credential_url', label: 'Credential URL', type: 'url', placeholder: 'https://verify.aws.com/...' },
-    { name: 'skills_tags', label: 'Skills Tags', type: 'tags', placeholder: 'Add skill tags...' },
-    { name: 'importance', label: 'Importance', type: 'importance' }
+    { name: 'issuer', label: 'الجهة المانحة', type: 'text', placeholder: 'Amazon Web Services' },
+    { name: 'issue_date', label: 'تاريخ الإصدار', type: 'month', placeholder: '2023-05' },
+    { name: 'expiry_date', label: 'تاريخ الانتهاء', type: 'month', placeholder: '2026-05' },
+    { name: 'credential_id', label: 'رقم الشهادة', type: 'text', placeholder: 'ABC123XYZ' },
+    { name: 'credential_url', label: 'رابط التحقق', type: 'url', placeholder: 'https://verify.aws.com/...' },
+    { name: 'skills_tags', label: 'المهارات', type: 'tags', placeholder: 'أضف مهارة...' },
+    { name: 'importance', label: 'الأهمية', type: 'importance' }
 ];
 
 export default function Certifications({ profile, onRefresh }) {
@@ -45,13 +45,13 @@ export default function Certifications({ profile, onRefresh }) {
     };
 
     const handleDelete = async (id) => {
-        if (!window.confirm('Are you sure you want to delete this certification?')) return;
+        if (!window.confirm('هل أنت متأكد من حذف هذه الشهادة؟')) return;
         setLoading(true);
         try {
             await profileApi.deleteCertification(id);
             onRefresh('certifications');
         } catch (err) {
-            alert('Failed to delete certification');
+            alert('فشل في حذف الشهادة');
         } finally {
             setLoading(false);
         }
@@ -68,18 +68,18 @@ export default function Certifications({ profile, onRefresh }) {
             setShowModal(false);
             onRefresh('certifications');
         } catch (err) {
-            alert('Failed to save certification');
+            alert('فشل في حفظ الشهادة');
         } finally {
             setLoading(false);
         }
     };
 
     const certTypeLabels = {
-        certification: 'Professional Certification',
-        course: 'Course Certificate',
-        program: 'Skills Program',
-        license: 'Professional License',
-        bootcamp: 'Bootcamp'
+        certification: 'شهادة مهنية',
+        course: 'شهادة دورة',
+        program: 'برنامج مهارات',
+        license: 'رخصة مهنية',
+        bootcamp: 'برنامج مكثف'
     };
 
     const renderCard = (cert) => (
@@ -87,10 +87,10 @@ export default function Certifications({ profile, onRefresh }) {
             key={cert.id}
             title={cert.name}
             subtitle={cert.issuer}
-            badge={certTypeLabels[cert.cert_type] || 'Certification'}
+            badge={certTypeLabels[cert.cert_type] || 'شهادة'}
             meta={[
-                cert.issue_date && `Issued: ${cert.issue_date}`,
-                cert.expiry_date && `Expires: ${cert.expiry_date}`
+                cert.issue_date && `صدرت: ${cert.issue_date}`,
+                cert.expiry_date && `تنتهي: ${cert.expiry_date}`
             ].filter(Boolean)}
             tags={cert.skills_tags}
             importance={cert.importance}
@@ -102,13 +102,13 @@ export default function Certifications({ profile, onRefresh }) {
     return (
         <div className="section-container">
             <div className="section-header">
-                <h2 className="section-title">Certifications</h2>
+                <h2 className="section-title">الشهادات</h2>
                 <button className="add-button" onClick={handleAdd}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         <line x1="12" y1="5" x2="12" y2="19"></line>
                         <line x1="5" y1="12" x2="19" y2="12"></line>
                     </svg>
-                    Add Certification
+                    إضافة شهادة
                 </button>
             </div>
 
@@ -120,9 +120,9 @@ export default function Certifications({ profile, onRefresh }) {
                             <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
                         </svg>
                     </div>
-                    <h3 className="empty-state-title">No certifications yet</h3>
-                    <p className="empty-state-description">Add your professional certifications to strengthen your resume</p>
-                    <button className="add-button" onClick={handleAdd}>Add Your First Certification</button>
+                    <h3 className="empty-state-title">لا توجد شهادات بعد</h3>
+                    <p className="empty-state-description">أضف شهاداتك المهنية لتعزيز سيرتك الذاتية</p>
+                    <button className="add-button" onClick={handleAdd}>أضف شهادتك الأولى</button>
                 </div>
             ) : (
                 <div className="items-grid">
@@ -132,7 +132,7 @@ export default function Certifications({ profile, onRefresh }) {
 
             {showModal && (
                 <AddEditModal
-                    title={editItem ? 'Edit Certification' : 'Add Certification'}
+                    title={editItem ? 'تعديل الشهادة' : 'إضافة شهادة'}
                     fields={certificationFields}
                     initialData={editItem || {}}
                     onSave={handleSave}

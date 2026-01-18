@@ -52,7 +52,7 @@ export default function AddEditModal({ title, fields, initialData, onSave, onClo
                         value={value || ''}
                         onChange={(e) => handleChange(field.name, e.target.value)}
                     >
-                        <option value="">Select...</option>
+                        <option value="">اختر...</option>
                         {field.options?.map(opt => (
                             <option key={opt.value} value={opt.value}>{opt.label}</option>
                         ))}
@@ -148,10 +148,10 @@ export default function AddEditModal({ title, fields, initialData, onSave, onClo
 
                     <div className="modal-footer">
                         <button type="button" className="cancel-button" onClick={onClose}>
-                            Cancel
+                            إلغاء
                         </button>
                         <button type="submit" className="save-button" disabled={loading}>
-                            {loading ? 'Saving...' : 'Save'}
+                            {loading ? 'جاري الحفظ...' : 'حفظ'}
                         </button>
                     </div>
                 </form>
@@ -204,7 +204,7 @@ function ListInput({ items, onChange, placeholder }) {
                     placeholder={placeholder}
                 />
                 <button type="button" className="list-add-button" onClick={handleAdd}>
-                    Add
+                    إضافة
                 </button>
             </div>
         </div>
@@ -228,11 +228,11 @@ function ImportanceSelector({ value, onChange }) {
                 </button>
             ))}
             <span className="importance-label">
-                {value === 1 && 'Low'}
-                {value === 2 && 'Below Average'}
-                {value === 3 && 'Average'}
-                {value === 4 && 'High'}
-                {value === 5 && 'Critical'}
+                {value === 1 && 'منخفض'}
+                {value === 2 && 'أقل من المتوسط'}
+                {value === 3 && 'متوسط'}
+                {value === 4 && 'مرتفع'}
+                {value === 5 && 'حرج'}
             </span>
         </div>
     );

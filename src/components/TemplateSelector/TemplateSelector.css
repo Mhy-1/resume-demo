@@ -131,7 +131,7 @@
 .template-card-badge {
     position: absolute;
     top: 0.75rem;
-    right: 0.75rem;
+    inset-inline-end: 0.75rem;
     display: flex;
     align-items: center;
     gap: 0.375rem;
@@ -225,7 +225,7 @@
 
 @media (max-width: 600px) {
     .template-selector-header {
-        text-align: left;
+        text-align: start;
         margin-bottom: 1.25rem;
     }
 
@@ -248,7 +248,7 @@
 
     .template-card-badge {
         top: 0.5rem;
-        right: 0.5rem;
+        inset-inline-end: 0.5rem;
         font-size: 0.75rem;
         padding: 0.25rem 0.625rem;
     }

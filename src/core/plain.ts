@@ -120,13 +120,17 @@ export function rebuild(report: Report): PlainCv {
     phone: main[0],
     email: main[1],
     links: extra.join(report.rtl ? '، ' : ', '),
-    ...(facts('phone').some((fact) => isUnsure(fact, report)) ? { unsure: true } : {}),
+    ...(facts('phone')
+      .slice(0, 1)
+      .some((fact) => isUnsure(fact, report))
+      ? { unsure: true }
+      : {}),
     sections: plain,
   };
 }
 
 function isUnsure({ words }: Fact, report: Report): boolean {
-  if (words.length < 2 || !isTurned(report.words.filter((word) => word.page === words[0].page))) return false;
+  if (!report.rtl || words.length < 2 || !isTurned(report.words.filter((word) => word.page === words[0].page))) return false;
   return !orderOfRow([...words].sort((a, b) => a.x - b.x)).sure;
 }
 

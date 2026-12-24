@@ -51,6 +51,7 @@ test('things that only look like them are left alone', () => {
     'Reach me at mara (at) example',
     'Version 2.0.1, build 1.4',
     'خدمت ٢٠٢٠ عميلاً في سنة',
+    '50000000+ users in two years',
   ];
   for (const line of traps) assert.deepEqual(factsIn(line), [], line);
 });

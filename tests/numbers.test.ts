@@ -68,6 +68,12 @@ test('on a page stored back to front every row of numbers is read the way it is 
     ['Python 3', 'Python 3'],
     ['AWS Certified 2021', 'AWS Certified 2021'],
     ['٢٠٢١ Figma', 'Figma ٢٠٢١'],
+    ['GPA 4.75 / 5', 'GPA 4.75 / 5'],
+    ['4.75 / 5 GPA', '4.75 / 5 GPA'],
+    ['5 / 4.75', '4.75 / 5'],
+    ['Levels 10 - 15', 'Levels 10 - 15'],
+    ['10 - 15 people', '10 - 15 people'],
+    ['50 - 40', '40 - 50'],
   ];
   for (const [seen, read] of rows) assert.equal(readRow(seen), read, seen);
 });
@@ -84,8 +90,27 @@ test('a telephone number is certain only when something written in it says where
   assert.deepEqual(phoneOf('(011) 000 0132'), ['(011) 000 0132', false]);
   assert.deepEqual(phoneOf('966501234567+'), ['+966501234567', false]);
   assert.deepEqual(phoneOf('0501234567'), ['0501234567', false]);
-  for (const seen of ['050 123 4567', '4567 123 050', '50 123 4567', '٠١٣٢ ٠٠٠ ٠١١'])
+  for (const seen of ['050 123 4567', '4567 123 050', '50 123 4567', '٠١٣٢ ٠٠٠ ٠١١', '050 123 0045', '0045 123 050'])
     assert.equal(phoneOf(seen)[1], true, seen);
+  assert.deepEqual(phoneOf('00966 50 123 0045'), ['00966 50 123 0045', false], 'only a long group is a prefix');
+});
+
+test('the doubt is about the number that was taken, on a page that is read from the right', () => {
+  const second = [...page('+966 50 123 4567'), ...row('011 123 4567', 104)];
+  assert.equal(rebuild(examine(sourceOf(second))).unsure, undefined, 'a second number does not mark the first');
+
+  const lines = ['Mara Ellison', 'Product designer', '503 555 0132', 'Experience', 'Designer at a bank for years.'];
+  const english = [
+    ...lines.map((text, index) => run(text, 40, 40 + index * 20, { size: index ? 10 : 20 })),
+    ...turned('مارا إليسون', 40),
+  ];
+  const cv = rebuild(examine(sourceOf(english)));
+  assert.equal(cv.phone, '503 555 0132');
+  assert.equal(cv.unsure, undefined, 'an English page with one Arabic name');
+});
+
+test('a number that is written into a word does not make a file unreadable', () => {
+  assert.doesNotThrow(() => phoneOf('Tel:050 1234567(WhatsApp)'));
 });
 
 test('a number on a page that is stored as it is read is never in doubt', () => {

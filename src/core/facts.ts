@@ -27,7 +27,7 @@ const range = new RegExp(
 const since = new RegExp(`(?<!\\p{L})(?:since|منذ) (?:${year})(?!\\p{N})`, 'gu');
 
 const email = /(?<![\p{L}\p{N}._%+-])[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?![\p{L}\p{N}])/gu;
-const phone = /(?<![\p{L}\p{N}/.,-])(?:(?:\+|00)?\(?\d|\d{1,3}\+ \(?\d)(?:[ .()/-]{0,2}\d){6,14}\+?(?![\p{L}\p{N}%])/gu;
+const phone = /(?<![\p{L}\p{N}/.,-])(?:(?:\+|00)?\(?\d|\d{1,3}\+ \(?\d)(?:[ .()/-]{0,2}\d){6,14}(?:(?<!000)\+)?(?![\p{L}\p{N}%+])/gu;
 const link =
   /(?<![\p{L}\p{N}@._/-])(?:https?:\/\/|www\.)?(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+(?:com|net|org|io|dev|me|co|app|ai|edu|gov|design|info|link|page|site|sa|ae|eg|uk|de|fr|es|ca|us|eu|example)(?:\/[^\s,;]*)?(?![\p{L}\p{N}@])/gu;
 

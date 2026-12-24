@@ -194,7 +194,10 @@ function byWriting(shown: readonly Word[]): Word[][] {
     const before = signs.at(-1) ?? open.at(-1);
     if (before && !near(before, part[0])) close();
 
-    const runsRight = row.length ? (row.length > 1 ? orderOfRow(row).fromLeft : isWestern(row[0])) : isLatin(part[0]);
+    const next = shown[index];
+    const besideEnglish = open.some(isLatin) || (next && isLatin(next) && near(part[part.length - 1], next));
+    const runsRight =
+      row.length > 1 ? (orderOfRow(row).fromLeft ?? besideEnglish) : row.length ? isWestern(row[0]) : isLatin(part[0]);
     if (runsRight) {
       const joins = open.length > 0 && (isLatin(part[0]) || open.some(isLatin));
       if (!joins) close();

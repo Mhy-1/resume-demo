@@ -1,0 +1,183 @@
+import { headingOf } from './facts';
+import type { Fact } from './facts';
+import type { Report } from './examine';
+import type { Row } from './order';
+import { findSpaced, joinSpaced } from './spaced';
+import { hasArabicLetter, isIcon } from './text';
+import { right } from './types';
+import type { Word } from './types';
+
+export interface PlainCv {
+  readonly rtl: boolean;
+  readonly name: string;
+  readonly headline: string;
+  readonly phone: string;
+  readonly email: string;
+  /** Links and the place, separated by commas. */
+  readonly links: string;
+  readonly sections: readonly PlainSection[];
+}
+
+export interface PlainSection {
+  /** Empty for lines that stand before the first heading. They are shown, never dropped. */
+  readonly title: string;
+  /** One paragraph each. A line that starts with a bullet is a list item. */
+  readonly lines: readonly string[];
+}
+
+interface Line {
+  readonly words: readonly Word[];
+  readonly text: string;
+  readonly row: Row;
+}
+
+/**
+ * Rebuilds the CV as one column from the order a person reads it in. Every readable word of the
+ * page ends up in the result. What was never text, such as a number inside a picture, stays empty
+ * for its owner to type.
+ */
+export function rebuild(report: Report): PlainCv {
+  const spaced = findSpaced(report.received);
+  const lines = report.rows
+    .map((row): Line => {
+      const words = joinSpaced(row.words, spaced).filter((word) => !isIcon(word.stored));
+      return { words, text: spoken(words, report.rtl), row };
+    })
+    .filter((line) => line.text);
+
+  const headings = headingLines(lines);
+  const isMargin = (line: Line) => ['header', 'footer'].includes(line.words[0].part ?? '');
+  const body = lines.filter((line) => !isMargin(line));
+  const firstHeading = body.findIndex((line) => headings.has(line));
+  // Without a heading there is no telling where the top ends, so only the first lines count as it.
+  const top = [...body.slice(0, firstHeading < 0 ? body.length : firstHeading), ...lines.filter(isMargin)];
+  const own = new Set(firstHeading < 0 ? top.filter((line, index) => index < 6 || isMargin(line)) : top);
+
+  const sections: { title: string; lines: Line[] }[] = [];
+  for (const line of firstHeading < 0 ? [] : body.slice(firstHeading)) {
+    if (headings.has(line)) sections.push({ title: tidyHeading(line.text), lines: [] });
+    else sections.at(-1)!.lines.push(line);
+    if (headingOf(sections.at(-1)!.title) === 'contact') own.add(line);
+  }
+
+  // A number under "References" is the number of somebody else.
+  const ownWords = new Set([...own].flatMap((line) => line.row.words.map((word) => word.id)));
+  const facts = (kind: Fact['kind']) =>
+    report.present.filter((fact) => fact.kind === kind && fact.words.every((word) => ownWords.has(word.id)));
+  const contact = [...facts('email'), ...facts('phone'), ...facts('link')];
+  const factText = (fact: Fact | undefined) =>
+    fact?.words
+      .map((word) => word.seen)
+      .join(' ')
+      .replace(/[,;،]$/, '') ?? '';
+
+  const name = top.length ? top.reduce((best, line) => (sizeOf(line) > sizeOf(best) ? line : best)) : undefined;
+  const others = top.filter((line) => line !== name);
+  const headline = others.find(
+    (line) => !contact.some((fact) => fact.words.some((word) => line.words.some((other) => other.id === word.id))),
+  );
+  const links = facts('link').map(factText);
+  sections.unshift({ title: '', lines: others.filter((line) => line !== headline) });
+
+  const contactIds = new Set(contact.flatMap((fact) => fact.words.map((word) => word.id)));
+  const plain = sections.flatMap((section): PlainSection[] => {
+    const isContact = !section.title || headingOf(section.title) === 'contact';
+    const rest = isContact
+      ? section.lines.map((line) => without(line, contactIds)).filter((line) => line.text)
+      : section.lines;
+    if (isContact && section.title) links.push(...rest.map((line) => line.text));
+    const kept = isContact && section.title ? [] : paragraphs(rest);
+    return kept.length || (section.title && !isContact) ? [{ title: section.title, lines: kept }] : [];
+  });
+
+  return {
+    rtl: report.rtl,
+    name: name?.text ?? '',
+    headline: headline?.text ?? '',
+    phone: facts('phone').slice(0, 1).map(factText).join(),
+    email: facts('email').slice(0, 1).map(factText).join(),
+    links: [...facts('phone').slice(1).map(factText), ...facts('email').slice(1).map(factText), ...links].join(
+      report.rtl ? '، ' : ', ',
+    ),
+    sections: plain,
+  };
+}
+
+/** Far apart on one line, such as a name and its dates: a comma does the work of the empty space. */
+function spoken(words: readonly Word[], rtl: boolean): string {
+  return words
+    .map((word, index) => {
+      const next = words[index + 1];
+      const apart = next && Math.max(next.x - right(word), word.x - right(next)) > word.size * 2.2;
+      return word.seen + (apart && /[\p{L}\p{N})]$/u.test(word.seen) ? (rtl ? '،' : ',') : '');
+    })
+    .join(' ')
+    .trim();
+}
+
+/** Known headings, and lines set exactly like most of them. */
+function headingLines(lines: readonly Line[]): Set<Line> {
+  const known = lines.filter((line) => headingOf(line.text));
+  const styles = known.map(styleOf);
+  const amount = new Map<string, number>();
+  for (const line of lines) amount.set(styleOf(line), (amount.get(styleOf(line)) ?? 0) + line.words.length);
+  const [body] = [...amount].reduce((most, style) => (style[1] > most[1] ? style : most), ['', 0]);
+  const alike = lines.filter(
+    (line) =>
+      line.words.length < 5 && styles.filter((style) => style === styleOf(line)).length > 1 && styleOf(line) !== body,
+  );
+  return new Set([...known, ...alike]);
+}
+
+const sizeOf = (line: Line) => Math.max(...line.words.map((word) => word.size));
+const styleOf = (line: Line) => `${line.words[0].font}/${line.words[0].size}`;
+
+const tidyHeading = (text: string) =>
+  text === text.toUpperCase() && /\p{Lu}/u.test(text) ? text[0] + text.slice(1).toLowerCase() : text.replace(/:$/, '');
+
+function without(line: Line, ids: ReadonlySet<number>): Line {
+  const words = line.words.filter((word) => !ids.has(word.id));
+  return {
+    ...line,
+    words,
+    text: words
+      .map((word) => word.seen)
+      .join(' ')
+      .replace(/^[\s,;|،·•-]+|[\s,;|،·•-]+$/g, ''),
+  };
+}
+
+/** Joins lines that were only broken by the width of the column, and lists that were set one word to a line. */
+function paragraphs(lines: readonly Line[]): string[] {
+  const result: { text: string; last: Line }[] = [];
+  for (const line of lines) {
+    const open = result.at(-1);
+    if (open && continues(open.last, line, lines)) {
+      open.text += ` ${line.text}`;
+      open.last = line;
+    } else {
+      result.push({ text: line.text.replace(/^[•●▪◦‣·*–-]\s+/, '• '), last: line });
+    }
+  }
+  const texts = result.map((paragraph) => paragraph.text);
+  const list = texts.length > 2 && texts.every((text) => !/[.:•\d]/.test(text) && text.split(' ').length < 4);
+  return list ? [texts.join(lines.some((line) => hasArabicLetter(line.text)) ? '، ' : ', ')] : texts;
+}
+
+function continues(previous: Line, line: Line, block: readonly Line[]): boolean {
+  const [first] = line.words;
+  const [start, end] = [previous.words[0], previous.words.at(-1)!];
+  const drop = first.y - start.y;
+  if (previous.row.page !== line.row.page || drop <= 0 || drop > first.size * 1.9) return false;
+  if (styleOf(previous) !== styleOf(line) || end.font !== start.font) return false;
+  if (/[.!?:؟]$/.test(previous.text) || /^[•●▪◦‣·*–-]\s/.test(line.text)) return false;
+
+  const width = (words: readonly Word[]) => Math.max(...words.map(right)) - Math.min(...words.map((word) => word.x));
+  const widest = Math.max(...block.map((other) => width(other.words)));
+  if (widest < first.size * 13) return false;
+  if (/^[\p{Ll}\p{N}]/u.test(line.text)) return true;
+  // Arabic has no capitals to mark a new sentence, so a line that is not short is taken as unfinished.
+  return hasArabicLetter(line.text[0])
+    ? width(previous.words) > widest * 0.6
+    : width(previous.words) + first.width > widest * 0.94;
+}

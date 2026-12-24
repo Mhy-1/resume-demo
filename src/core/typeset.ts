@@ -278,7 +278,7 @@ function inOwnDirection(pieces: readonly Piece[], rtl: boolean): Piece[] {
       const { text, start, run } = pieces[next];
       const before = pieces[next - 1];
       if (own(text) || start - before.start - before.width > run.size * 1.5) break;
-      if (other(text) || (last === next - 1 && /^[(+]?\d/.test(text))) last = next;
+      if (other(text) || /^[(+]?\d/.test(text)) last = next;
     }
     const [from, to] = [pieces[first].start, pieces[last].start + pieces[last].width];
     for (let index = first; index <= last; index += 1) {

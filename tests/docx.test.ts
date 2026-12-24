@@ -109,9 +109,13 @@ test('the plain version has no fracture, in English and in Arabic', () => {
   }
 });
 
-test('an Arabic file says so in every paragraph and in the section', () => {
+test('an Arabic file says so in the section and in every paragraph, but for the telephone number', () => {
   const xml = strFromU8(unzipSync(writeDocx(arabic, letter))['word/document.xml']);
-  assert.equal(xml.match(/<w:p>/g)?.length, xml.match(/<w:pPr><w:pStyle [^>]+\/><w:bidi\/><\/w:pPr>/g)?.length);
+  const paragraphs = xml.match(/<w:p>.*?<\/w:p>/g)!;
+  const leftToRight = paragraphs.filter((entry) => !/<w:pPr><w:pStyle [^>]+\/><w:bidi\/><\/w:pPr>/.test(entry));
+  assert.equal(paragraphs.length, outline(arabic).length);
+  assert.equal(leftToRight.length, 1);
+  assert.ok(leftToRight[0].includes('٠١١'));
   assert.match(xml, /<w:sectPr>.*<w:bidi\/><\/w:sectPr>/);
   assert.match(xml, /<w:r><w:t [^>]+>SQL /);
 });
@@ -337,6 +341,39 @@ test('a Western telephone number in an Arabic CV has a line of its own that runs
   const report = examine(source);
   assert.deepEqual(report.findings, []);
   assert.equal(report.recognised.find((fact) => fact.kind === 'phone')?.value, '+966 50 123 4567');
-  // Arabic-Indic digits are laid out from the right in any line, so they stay with the rest.
-  assert.ok(outline(arabic).some((line) => line.text.startsWith('٠١١ ٠٠٠ ٠١٣٢، noura@example.com')));
+});
+
+test('a number without spaces and a number in Arabic digits have a line of their own too', () => {
+  for (const [phone, text] of [
+    ['+966501234567', '+966501234567'],
+    ['٠١١ ٠٠٠ ٠١٣٢', '٠١١\u00a0٠٠٠\u00a0٠١٣٢'],
+    ['+٩٦٦ ٥٠ ١٢٣ ٤٥٦٧', '+٩٦٦\u00a0٥٠\u00a0١٢٣\u00a0٤٥٦٧'],
+  ]) {
+    const line = outline({ ...arabic, phone }).find((entry) => entry.ltr);
+    assert.equal(line?.text, text);
+    const report = examine(open(writeDocx({ ...arabic, phone }, letter)).source);
+    assert.deepEqual(report.findings, []);
+    assert.ok(report.recognised.some((fact) => fact.kind === 'phone'));
+  }
+  assert.ok(!outline(cv).some((entry) => entry.ltr));
+});
+
+test('an English line in an Arabic CV runs left to right in the file and on the page', () => {
+  const english = ['Halden Bank 2017 – 2021', '10+ years of experience', 'Python 3, SQL'];
+  const mixed = 'خبرة في Halden Bank 2017 – 2021';
+  const each = { ...arabic, sections: [{ title: 'الخبرة العملية', lines: [...english, mixed, '• Figma'] }] };
+  const lines = outline(each);
+  assert.deepEqual(
+    lines.filter((line) => line.ltr).map((line) => line.text.replace(/\u00a0/g, ' ')),
+    ['٠١١ ٠٠٠ ٠١٣٢', ...english],
+  );
+
+  const { source } = open(writeDocx(each, letter));
+  const shown = new Map<number, string[]>();
+  for (const item of [...source.items].sort((a, b) => a.x - b.x))
+    shown.set(item.y, [...(shown.get(item.y) ?? []), item.text]);
+  const rows = [...shown.values()].map((row) => row.join(' '));
+  for (const line of [...english, 'Halden Bank 2017 – 2021 في خبرة'])
+    assert.ok(rows.includes(line), `${line} / ${rows.join(' | ')}`);
+  assert.deepEqual(examine(source).findings, []);
 });

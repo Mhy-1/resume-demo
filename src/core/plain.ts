@@ -1,6 +1,8 @@
-import { endsWithDate, headingOf } from './facts';
+import { endsEntry, headingOf } from './facts';
 import type { Fact } from './facts';
 import type { Report } from './examine';
+import { dialled, orderOfRow } from './numbers';
+import { isTurned } from './order';
 import type { Row } from './order';
 import { findSpaced, joinSpaced } from './spaced';
 import { hasArabicLetter, isIcon, normalise } from './text';
@@ -15,6 +17,11 @@ export interface PlainCv {
   readonly email: string;
   /** Links and the place, separated by commas. */
   readonly links: string;
+  /**
+   * The groups of the telephone number are in the order that the layout suggests, on a page that is
+   * stored back to front. Nothing written in the number confirms it, so its owner has to.
+   */
+  readonly unsure?: true;
   readonly sections: readonly PlainSection[];
 }
 
@@ -68,10 +75,12 @@ export function rebuild(report: Report): PlainCv {
     report.present.filter((fact) => fact.kind === kind && fact.words.every((word) => ownWords.has(word.id)));
   const contact = [...facts('email'), ...facts('phone'), ...facts('link')];
   const factText = (fact: Fact | undefined) =>
-    fact?.words
-      .map((word) => word.seen)
-      .join(' ')
-      .replace(/[,;،]$/, '') ?? '';
+    dialled(
+      fact?.words
+        .map((word) => word.seen)
+        .join(' ')
+        .replace(/[,;،]$/, '') ?? '',
+    );
 
   const name = top.length ? top.reduce((best, line) => (sizeOf(line) > sizeOf(best) ? line : best)) : undefined;
   const others = top.filter((line) => line !== name);
@@ -94,12 +103,13 @@ export function rebuild(report: Report): PlainCv {
     return kept.length || (section.title && !isContact) ? [{ title: section.title, lines: kept }] : [];
   });
 
-  // The same address in the body and in a footer is one address.
+  // The same address or number in the body and in a footer is one.
   const main = [facts('phone')[0], facts('email')[0]].map(factText);
   const further = [...facts('phone'), ...facts('email')].map(factText);
-  const listed = new Set(main.map(normalise));
+  const keyOf = (entry: string) => normalise(entry).replace(/^\+?[\d ()./-]+$/, (number) => number.replace(/\D/g, ''));
+  const listed = new Set(main.map(keyOf));
   const extra = [...further, ...links].filter((entry) => {
-    const key = normalise(entry);
+    const key = keyOf(entry);
     return !listed.has(key) && listed.add(key);
   });
 
@@ -110,8 +120,14 @@ export function rebuild(report: Report): PlainCv {
     phone: main[0],
     email: main[1],
     links: extra.join(report.rtl ? '، ' : ', '),
+    ...(facts('phone').some((fact) => isUnsure(fact, report)) ? { unsure: true } : {}),
     sections: plain,
   };
+}
+
+function isUnsure({ words }: Fact, report: Report): boolean {
+  if (words.length < 2 || !isTurned(report.words.filter((word) => word.page === words[0].page))) return false;
+  return !orderOfRow([...words].sort((a, b) => a.x - b.x)).sure;
 }
 
 /** Far apart on one line, such as a name and its dates: a comma does the work of the empty space. */
@@ -188,14 +204,23 @@ function continues(previous: Line, line: Line, block: readonly Line[]): boolean 
   const drop = first.y - start.y;
   if (previous.row.page !== line.row.page || drop <= 0 || drop > first.size * 1.9) return false;
   if (styleOf(previous) !== styleOf(line) || end.font !== start.font) return false;
-  if (/[.!?:؟]$/.test(previous.text) || endsWithDate(previous.text) || /^[•●▪◦‣·*–-]\s/.test(line.text)) return false;
+  if (/[.!?:؟]$/.test(previous.text) || /^[•●▪◦‣·*–-]\s/.test(line.text)) return false;
 
   const width = (words: readonly Word[]) => Math.max(...words.map(right)) - Math.min(...words.map((word) => word.x));
   const widest = Math.max(...block.map((other) => width(other.words)));
   if (widest < first.size * 13) return false;
+
+  const goesOn = /^\p{Ll}/u.test(line.text) || joining.test(line.text);
+  // A job or a degree ends with its date. Only a full line that plainly goes on is still open.
+  if (endsEntry(previous.text)) return goesOn && width(previous.words) > widest * 0.75;
+  if (!goesOn && endsEntry(line.text)) return false;
   if (/^[\p{Ll}\p{N}]/u.test(line.text)) return true;
   // Arabic has no capitals to mark a new sentence, so a line that is not short is taken as unfinished.
   return hasArabicLetter(line.text[0])
     ? width(previous.words) > widest * 0.6
     : width(previous.words) + first.width > widest * 0.94;
 }
+
+/** Arabic words that carry a sentence on. "وزارة" and its like begin with the same letter and do not. */
+const joining =
+  /^(?:و(?!زار|كال|حد[ةه]|اجه|رش)\p{L}|(?:ثم|أو|في|من|إلى|الى|على|عبر|مع|حتى|بعد|قبل|عن|بين|خلال|ضمن|التي|الذي|لدى)(?=\s))/u;

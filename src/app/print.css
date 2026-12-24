@@ -44,6 +44,12 @@
       margin: 0 0 2pt;
     }
 
+    & .doubt {
+      margin-bottom: 10pt;
+      padding: 5pt 8pt;
+      border: 1pt solid #111;
+    }
+
     & .far {
       text-align: right;
     }

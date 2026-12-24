@@ -1,4 +1,5 @@
 import { headings } from './headings';
+import { dialled } from './numbers';
 import { normalise } from './text';
 import { middle, right } from './types';
 import type { Word } from './types';
@@ -20,13 +21,13 @@ const year = '(?:19[5-9]\\d|20[0-4]\\d)|1[34]\\d\\d ?ه(?!\\p{L})';
 const point = `(?:(?:${months})\\.?,? (?:${year})|(?:0?[1-9]|1[0-2])[/.](?:${year})|(?:${year}))`;
 const now = 'present|now|today|current|ongoing|الان|حتي الان|حتي اليوم|الحاضر|الحالي|مستمر';
 const range = new RegExp(
-  `(?<![\\p{L}\\p{N}/.,-])${point}(?: ?(?:-|to|until|الي|حتي) ?(?:${point}|${now}))?(?![\\p{L}\\p{N}/%])`,
+  `(?<![\\p{L}\\p{N}/.,-])${point}( ?(?:-|to|until|الي|حتي) ?(?:${point}|${now}))?(?![\\p{L}\\p{N}/%])`,
   'gu',
 );
 const since = new RegExp(`(?<!\\p{L})(?:since|منذ) (?:${year})(?!\\p{N})`, 'gu');
 
 const email = /(?<![\p{L}\p{N}._%+-])[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?![\p{L}\p{N}])/gu;
-const phone = /(?<![\p{L}\p{N}/.,-])(?:\+|00)?\(?\d(?:[ .()/-]{0,2}\d){7,14}(?![\p{L}\p{N}%])/gu;
+const phone = /(?<![\p{L}\p{N}/.,-])(?:(?:\+|00)?\(?\d|\d{1,3}\+ \(?\d)(?:[ .()/-]{0,2}\d){6,14}\+?(?![\p{L}\p{N}%])/gu;
 const link =
   /(?<![\p{L}\p{N}@._/-])(?:https?:\/\/|www\.)?(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+(?:com|net|org|io|dev|me|co|app|ai|edu|gov|design|info|link|page|site|sa|ae|eg|uk|de|fr|es|ca|us|eu|example)(?:\/[^\s,;]*)?(?![\p{L}\p{N}@])/gu;
 
@@ -57,15 +58,30 @@ export function recognise(words: readonly Word[], read: (word: Word) => string):
     for (const match of line.matchAll(link)) if (!products.has(match[0])) add('link', match.index, match[0]);
     for (const match of line.matchAll(since)) add('date', match.index, match[0]);
     for (const match of line.matchAll(range)) if (isDate(line, match)) add('date', match.index, match[0]);
-    for (const match of line.matchAll(phone)) if (isPhone(match[0])) add('phone', match.index, match[0]);
+    for (const match of line.matchAll(phone)) {
+      const number = dialled(match[0]);
+      if (isPhone(number)) add('phone', match.index, number, match.index + match[0].length);
+    }
     return facts;
   });
 }
 
-/** A line that closes with a date or a range of dates names a job, a degree or a project. */
-export function endsWithDate(text: string): boolean {
+/** A line that closes with a date or a range of dates. */
+export const endsWithDate = (text: string) => closingDate(text) !== null;
+
+/**
+ * "Halden Bank, 2017 – 2021" names a job and "Northgate School, 2014" a degree: the date is a range or
+ * stands apart. "Used in nine markets in 2021" is a sentence.
+ */
+export function endsEntry(text: string): boolean {
+  const date = closingDate(text);
+  return date !== null && (date.isRange || !date.before || /[,،;:|(·•-]$/.test(date.before));
+}
+
+function closingDate(text: string): { before: string; isRange: boolean } | null {
   const line = normalise(text).trim();
-  return [...line.matchAll(range)].some((match) => match.index + match[0].length === line.length);
+  const match = [...line.matchAll(range)].find((date) => date.index + date[0].length === line.length);
+  return match ? { before: line.slice(0, match.index).trimEnd(), isRange: match[1] !== undefined } : null;
 }
 
 export function headingOf(line: string): string | null {

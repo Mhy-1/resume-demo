@@ -1,4 +1,5 @@
-import { digits, hasArabicLetter, hasLatinLetter } from './text';
+import { isDash, isNumber, isWestern, orderOfRow } from './numbers';
+import { hasArabicLetter, hasLatinLetter } from './text';
 import { middle, right } from './types';
 import type { Word } from './types';
 import { isBackwards } from './words';
@@ -133,6 +134,7 @@ function readLine(line: readonly Word[], page: Page): Word[] {
  */
 function fromSide(line: readonly Word[], rtl: boolean, turned: boolean): Word[] {
   const shown = [...line].sort((a, b) => a.x - b.x);
+  if (rtl && turned) return byWriting(shown).reverse().flat();
   const against = rtl ? isLatin : isArabic;
   const groups: Word[][] = [];
   shown.forEach((word, index) => {
@@ -155,7 +157,7 @@ function staysWith(shown: readonly Word[], index: number, rtl: boolean, turned: 
   const step = rtl ? word.id - left.id : left.id - word.id;
   if (!turned && Math.abs(step) === 1) return step === 1;
 
-  // Otherwise as text is laid out: signs between two such words, and numbers that follow one.
+  // Otherwise as text is laid out: signs and numbers between two such words.
   let first = index - 1;
   while (first > 0 && !against(shown[first]) && !along(shown[first - 1]) && near(shown[first - 1], shown[first]))
     first -= 1;
@@ -167,15 +169,60 @@ function staysWith(shown: readonly Word[], index: number, rtl: boolean, turned: 
     near(shown[last], shown[last + 1])
   )
     last += 1;
-  const [before, after] = [against(shown[first]), against(shown[last])];
-  if (before && after) return true;
-  const numbers = (from: number, to: number) => shown.slice(from, to).every((item) => /^[(+]?\d/.test(item.stored));
-  if (before || after) return rtl ? before && numbers(first + 1, index + 1) : after && numbers(index - 1, last);
-  return rtl && opensNumber(shown[first]) && !opensNumber(shown[last]);
+  return against(shown[first]) && against(shown[last]);
 }
 
-/** How a telephone number begins, and does not end. */
-const opensNumber = (word: Word) => /^(?:[(+]|0)/.test(digits(word.stored));
+/**
+ * The groups of a line that is read from the right, on a page whose stored order proves nothing: from
+ * left to right, and in every group from left to right. A row of numbers is decided first, by itself.
+ * It joins the English words beside it when it runs their way, and a sign only follows its neighbours.
+ */
+function byWriting(shown: readonly Word[]): Word[][] {
+  const groups: Word[][] = [];
+  let open: Word[] = [];
+  let signs: Word[] = [];
+  const close = () => {
+    if (open.length) groups.push(open);
+    groups.push(...signs.map((sign) => [sign]));
+    [open, signs] = [[], []];
+  };
+
+  for (let index = 0; index < shown.length;) {
+    const row = rowAt(shown, index);
+    const part = row.length ? row : [shown[index]];
+    index += part.length;
+    const before = signs.at(-1) ?? open.at(-1);
+    if (before && !near(before, part[0])) close();
+
+    const runsRight = row.length ? (row.length > 1 ? orderOfRow(row).fromLeft : isWestern(row[0])) : isLatin(part[0]);
+    if (runsRight) {
+      const joins = open.length > 0 && (isLatin(part[0]) || open.some(isLatin));
+      if (!joins) close();
+      open.push(...signs, ...part);
+      signs = [];
+    } else if (!row.length && !isArabic(part[0])) {
+      signs.push(part[0]);
+    } else {
+      close();
+      groups.push(...part.map((word) => [word]));
+    }
+  }
+  close();
+  return groups;
+}
+
+/** The numbers that stand together from here on, with the dashes between them. */
+function rowAt(shown: readonly Word[], start: number): readonly Word[] {
+  if (!isNumber(shown[start])) return [];
+  let end = start + 1;
+  while (end < shown.length && near(shown[end - 1], shown[end])) {
+    const next = shown[end + 1];
+    if (isNumber(shown[end])) end += 1;
+    else if (isDash(shown[end]) && next && isNumber(next) && near(shown[end], next)) end += 2;
+    else break;
+  }
+  return shown.slice(start, end);
+}
 
 const near = (a: Word, b: Word) => Math.max(b.x - right(a), a.x - right(b)) < a.size * 1.5;
 

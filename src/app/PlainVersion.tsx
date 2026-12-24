@@ -33,7 +33,7 @@ export function PlainVersion({ cv, found, report, changed, onChange, onDownload,
       <input
         id={`cv-${id}`}
         value={cv[id].replace(/[\p{Co}\p{Cc}\ufffd]/gu, '▯')}
-        onChange={(event) => set({ [id]: event.target.value })}
+        onChange={(event) => set({ [id]: event.target.value, ...(id === 'phone' ? { unsure: undefined } : {}) })}
         dir={id === 'phone' || id === 'email' ? 'ltr' : 'auto'}
         autoComplete="off"
         aria-describedby={hint && `hint-${id}`}
@@ -42,6 +42,11 @@ export function PlainVersion({ cv, found, report, changed, onChange, onDownload,
         <p id={`hint-${id}`} className="hint">
           {hint}
         </p>
+      )}
+      {id === 'phone' && cv.unsure && (
+        <button type="button" className="quiet" onClick={() => set({ unsure: undefined })}>
+          {fields.confirm}
+        </button>
       )}
     </div>
   );
@@ -57,11 +62,12 @@ export function PlainVersion({ cv, found, report, changed, onChange, onDownload,
           {fields.print}
         </button>
         {cv.rtl && <p className="note">{fields.printArabic}</p>}
+        {cv.unsure && <p className="hint">{fields.unsureFile}</p>}
       </div>
       {field('name', lost ? fields.lostLetters : undefined)}
       {field('headline')}
       <div className="pair">
-        {field('phone', missing('phone'))}
+        {field('phone', cv.unsure ? fields.unsure : missing('phone'))}
         {field('email', missing('email'))}
       </div>
       {field('links')}

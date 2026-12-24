@@ -40,6 +40,7 @@ The engine in [`src/core`](src/core) is plain TypeScript without React or browse
 - Footnotes and comments of a Word file are not read.
 - Word and text files store no positions, so this site sets their page itself. It will not match Word line for line.
 - A term is taken from a posting if it is in [a list of known skills](src/core/skills.ts) or is written like a name, such as OpenAPI. Other wording is not picked up.
+- On a page stored back to front, the order of the groups in a phone number can be a guess. The plain version then marks the number until its owner has compared it with the page.
 - Chrome prints Arabic into a PDF back to front, so for Arabic the page recommends the Word file over printing.
 - The first eight pages of a file are read, and at most 200,000 characters of a Word or text file. The page says when there was more.
 

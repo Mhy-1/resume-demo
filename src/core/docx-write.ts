@@ -2,7 +2,7 @@ import { strToU8, zipSync } from 'fflate';
 
 import { endsWithDate } from './facts';
 import type { PlainCv } from './plain';
-import { hasArabicLetter } from './text';
+import { hasArabicLetter, hasLatinLetter } from './text';
 import { escapeXml } from './xml';
 
 const main = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
@@ -24,11 +24,13 @@ export function outline(cv: PlainCv): PlainLine[] {
   const comma = cv.rtl ? '، ' : ', ';
   // In a line that runs to the left, "+966 50 123" is shown as "123 50 966+". A mark that turns it
   // round would be one more character for a parser to trip on, so it gets a line of its own.
-  const alone = cv.rtl && /\d\D+\d/.test(cv.phone);
+  const alone = cv.rtl && /^\+|\p{Nd}\P{Nd}+\p{Nd}/u.test(cv.phone);
+  // Arabic digits run to the left in any line, group by group, unless the space holds them together.
+  const number = /[\u0660-\u0669]/.test(cv.phone) ? cv.phone.replace(/ /g, '\u00a0') : cv.phone;
   const lines: PlainLine[] = [
     { role: 'Title', text: cv.name },
     { role: 'Subtitle', text: cv.headline },
-    ...(alone ? [{ role: 'Normal', text: cv.phone, ltr: true } as const] : []),
+    ...(alone ? [{ role: 'Normal', text: number, ltr: true } as const] : []),
     { role: 'Normal', text: [alone ? '' : cv.phone, cv.email, cv.links].filter((text) => text.trim()).join(comma) },
     ...cv.sections.flatMap((section) => [
       { role: 'Heading1' as const, text: section.title },
@@ -39,7 +41,12 @@ export function outline(cv: PlainCv): PlainLine[] {
       ),
     ]),
   ];
-  return lines.map((line) => ({ ...line, text: line.text.trim() })).filter((line) => line.text);
+  // An English line in an Arabic CV has a direction too: "10+ years" would be shown as "years +10".
+  const isForeign = ({ role, text }: PlainLine) =>
+    cv.rtl && role !== 'ListBullet' && hasLatinLetter(text) && !hasArabicLetter(text);
+  return lines
+    .map((line) => ({ ...line, text: line.text.trim(), ...(isForeign(line) ? { ltr: true as const } : {}) }))
+    .filter((line) => line.text);
 }
 
 /** Writes a Word file: real heading and list styles, right to left where the CV is. */

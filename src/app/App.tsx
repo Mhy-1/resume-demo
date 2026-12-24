@@ -327,13 +327,13 @@ export function App({ first, startLang }: { first: Exam; startLang: Lang }) {
           {said}
         </p>
       </div>
-      <Print cv={plain} />
+      <Print cv={plain} doubt={plain.unsure && text.plain.unsureFile} />
     </>
   );
 }
 
-/** Printing this site prints the plain CV and nothing else. */
-function Print({ cv }: { cv: PlainCv }) {
+/** Printing this site prints the plain CV and nothing else, but for a number that is still a guess. */
+function Print({ cv, doubt }: { cv: PlainCv; doubt: string | undefined }) {
   useEffect(() => {
     // Browsers offer the title of the page as the name of the PDF.
     const { title } = document;
@@ -350,6 +350,11 @@ function Print({ cv }: { cv: PlainCv }) {
   const tags = { Title: 'h1', Subtitle: 'p', Heading1: 'h2', Entry: 'h3', ListBullet: 'li', Normal: 'p' } as const;
   return (
     <article className="print" dir={cv.rtl ? 'rtl' : 'ltr'} lang={cv.rtl ? 'ar' : 'en'}>
+      {doubt && (
+        <p className="doubt" dir="auto">
+          {doubt}
+        </p>
+      )}
       {outline(cv).map(({ role, text, ltr }, index) => {
         const Tag = tags[role];
         return (

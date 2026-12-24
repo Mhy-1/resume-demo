@@ -333,6 +333,35 @@ test('the telephone number of an Arabic CV is shown as it is dialled, in its fie
   await expect(line).toHaveCSS('text-align', 'right');
 });
 
+test('a number whose order is a guess is marked until its owner confirms or corrects it', async ({ page }) => {
+  await page.goto('/?lang=ar');
+  await developed(page).waitFor();
+  const [doubt, note] = [
+    page.getByText('هذه الصفحة مخزّنة بالمقلوب.'),
+    page.locator('.plain').getByText('تأكد من رقم الهاتف'),
+  ];
+
+  await page.getByRole('tab', { name: 'النسخة البسيطة' }).click();
+  await expect(doubt.first()).toBeVisible();
+  await expect(note).toBeVisible();
+  // Printing cannot be stopped from any tab, so the paper says it as well.
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.print')).toContainText('تأكد من رقم الهاتف');
+  await page.emulateMedia({ media: 'screen' });
+  await page.getByLabel('المسمى').fill('مهندسة بيانات');
+  await expect(doubt).toBeVisible();
+  await page.getByRole('button', { name: 'الرقم صحيح' }).click();
+  await expect(doubt).toHaveCount(0);
+  await expect(note).toHaveCount(0);
+  await expect(page.locator('.print')).not.toContainText('تأكد من رقم الهاتف');
+  await expect(page.getByLabel('الهاتف')).toHaveValue('٠١١ ٠٠٠ ٠١٣٢');
+
+  await page.getByRole('button', { name: 'تراجع عن تعديلاتي' }).click();
+  await expect(doubt).toBeVisible();
+  await page.getByLabel('الهاتف').fill('٠١١ ٠٠٠ ٠١٣٣');
+  await expect(doubt).toHaveCount(0);
+});
+
 test('a field that its owner clears says nothing about other sections', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Plain', exact: true }).click();

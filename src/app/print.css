@@ -1,0 +1,63 @@
+/* Printing this site prints the plain CV. Loaded last, so that no layout rule survives on paper. */
+.print {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 18mm 20mm;
+  }
+
+  html {
+    background: #fff;
+    color: #111;
+    color-scheme: light;
+    font-size: 10.5pt;
+  }
+
+  .app {
+    display: none;
+  }
+
+  .print {
+    display: block;
+
+    & h1 {
+      margin: 0 0 2pt;
+      font-size: 22pt;
+      line-height: 1.2;
+    }
+
+    & h2 {
+      margin: 14pt 0 3pt;
+      font-size: 13pt;
+      break-after: avoid;
+    }
+
+    & h3 {
+      margin: 6pt 0 1pt;
+      font-size: 10.5pt;
+      break-after: avoid;
+    }
+
+    & p {
+      margin: 0 0 2pt;
+    }
+
+    & .doubt {
+      margin-bottom: 10pt;
+      padding: 5pt 8pt;
+      border: 1pt solid #111;
+    }
+
+    & .far {
+      text-align: right;
+    }
+
+    & li {
+      display: list-item;
+      margin-inline-start: 13pt;
+      list-style: disc;
+    }
+  }
+}

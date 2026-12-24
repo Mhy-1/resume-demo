@@ -1,0 +1,395 @@
+.lightbox {
+  --pad: 30px;
+  --margin: 23px;
+  --rim: 13px;
+  --below: 0px;
+  --ph: min(clamp(500px, calc(100svh - 114px - var(--below)), 1180px), calc((53vw - 86px) / var(--ratio)));
+  --pw: calc(var(--ph) * var(--ratio));
+  position: relative;
+  width: calc(var(--pw) + 2 * (var(--pad) + var(--rim)));
+}
+
+/* Room for the page buttons under the box. */
+.lightbox:has(.pager) {
+  --below: 40px;
+}
+
+/* The only lamp in the room: what little light the wall gets comes from here. */
+.housing {
+  position: relative;
+  padding: var(--rim);
+  border-radius: 20px;
+  background: linear-gradient(#383938, #232424 7%, #1b1c1c 92%, #111);
+  box-shadow:
+    inset 0 1px 0 #6d6f6e,
+    inset 0 0 0 1px #2f3130,
+    0 0 0 1px #000,
+    0 0 46px #f2f6f30f,
+    0 0 190px 20px #f2f6f314,
+    0 34px 60px #000a;
+}
+
+.panel {
+  position: relative;
+  padding: var(--pad);
+  border-radius: 8px;
+  background: radial-gradient(118% 88% at 50% 46%, #fff 0, #fdfefd 52%, #eff1f0 82%, #d8dbda 100%);
+  box-shadow:
+    inset 0 0 0 1px #0009,
+    inset 0 2px 7px #0007,
+    0 0 26px #ffffff2e;
+
+  &[data-zoomed] {
+    overflow: clip;
+  }
+}
+
+.stage {
+  position: relative;
+  width: var(--pw);
+  height: var(--ph);
+  transform-origin: 0 0;
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+.paper {
+  width: 100%;
+  height: 100%;
+  background: #f7f7f4;
+  box-shadow:
+    0 0 0 0.5px #0003,
+    0 0 5px #0002;
+
+  & img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    mix-blend-mode: multiply;
+    user-select: none;
+  }
+}
+
+.paper p {
+  padding: 12% 10%;
+  color: #3c3f3f;
+  font-size: 17px;
+}
+
+.failed {
+  align-self: center;
+  max-width: 24em;
+  padding: 24px 0;
+  color: var(--warm);
+  font-size: 18px;
+}
+
+.film {
+  position: absolute;
+  inset: calc(-1 * var(--margin));
+  z-index: 1;
+  border-radius: 14px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
+
+  &[data-held] {
+    cursor: grabbing;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--silver);
+    outline-offset: 4px;
+  }
+
+  [data-axis='x'] & {
+    touch-action: pan-y;
+  }
+}
+
+/* Where nothing shines through it, film is a sheet of dark, slightly glossy plastic. */
+.sheet {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: linear-gradient(104deg, #1d1f1f, #151616 38%, #1a1b1b 62%, #121313);
+  box-shadow:
+    0 0 0 0.5px #000,
+    0 0 3px #0007;
+
+  /* Light creeps around the edge of the sheet, and the surface keeps a faint reflection. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(112deg, #fff0 28%, #ffffff0c 43%, #ffffff05 52%, #fff0 61%);
+    box-shadow:
+      inset 0 0 0 1px #ffffff30,
+      inset 0 0 8px #ffffff24;
+  }
+}
+
+.lit {
+  position: absolute;
+  left: var(--margin);
+  top: var(--margin);
+  width: var(--pw);
+  height: var(--ph);
+  will-change: transform;
+}
+
+.window {
+  position: absolute;
+  inset: calc(-1 * var(--pad));
+  border-radius: 8px;
+  background: #060707;
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+
+  &[data-developed] {
+    opacity: 1;
+    transition: opacity 0.7s ease-out;
+  }
+
+  & canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.lead {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: var(--margin);
+  padding-inline: 14px;
+  color: #eaf0f1;
+  font: 500 8px/1 var(--mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  text-shadow: 0 0 4px #dfe9eb99;
+  white-space: nowrap;
+
+  & b {
+    font: 700 15px/1 var(--sans);
+  }
+
+  [data-from='-1'] & {
+    justify-content: flex-end;
+  }
+}
+
+/* A steel spring clip on the leading edge: the part a hand would take. */
+.clip {
+  position: absolute;
+  width: 26px;
+  height: 92px;
+  left: -13px;
+  top: calc(50% - 46px);
+  border-radius: 5px;
+  background:
+    repeating-linear-gradient(#0000 0 5px, #0000002b 5px 6px, #ffffff3d 6px 7px) 50% 50% / 10px 42px no-repeat,
+    linear-gradient(90deg, #8d9292, #e6e9e8 22%, #b9bebd 46%, #f2f4f3 62%, #8f9493 92%, #5f6363);
+  box-shadow:
+    inset 0 1px 0 #ffffffb0,
+    inset 0 -1px 0 #0005,
+    0 0 0 0.5px #000a,
+    0 2px 5px #0006;
+  transition: scale 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  [data-from='-1'] & {
+    left: auto;
+    right: -13px;
+  }
+
+  [data-axis='y'] & {
+    left: calc(50% - 42px);
+    top: -12px;
+    width: 84px;
+    height: 24px;
+    background:
+      repeating-linear-gradient(90deg, #0000 0 5px, #0000002b 5px 6px, #ffffff3d 6px 7px) 50% 50% / 42px 9px no-repeat,
+      linear-gradient(#8d9292, #e6e9e8 22%, #b9bebd 46%, #f2f4f3 62%, #8f9493 92%, #5f6363);
+  }
+
+  .film:hover &,
+  .film[data-held] & {
+    scale: 1.06;
+  }
+}
+
+.marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+
+  & .thread path {
+    stroke: #dfe8ea;
+    stroke-opacity: 0.4;
+    stroke-width: 0.6;
+    stroke-dasharray: 1;
+
+    &.broken {
+      stroke: var(--warm);
+      stroke-opacity: 1;
+      stroke-width: 0.85;
+    }
+  }
+
+  & .fractures {
+    stroke: var(--warm);
+    stroke-width: 0.85;
+
+    & .dashed {
+      stroke-dasharray: 3 2.4;
+    }
+  }
+
+  & .focus {
+    stroke: #fff;
+    stroke-width: 1.4;
+  }
+
+  & .term {
+    stroke: #fff;
+    stroke-width: 1.2;
+    fill: #ffffff26;
+
+    &.broken {
+      stroke-dasharray: 3 2.4;
+      fill: none;
+    }
+  }
+}
+
+/* The thread is laid once, in stored order. */
+[data-developed] .thread path {
+  animation: lay 0.12s linear calc(0.35s + var(--at) * 1.9s) backwards;
+}
+
+@keyframes lay {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* The box is cleared for the page that is on its way. */
+.landing {
+  position: absolute;
+  inset: 50% 0 auto;
+  z-index: 2;
+  translate: 0 -50%;
+  color: #0b0b0b;
+  font-size: 26px;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}
+
+.stand:has(.landing) .stage {
+  opacity: 0;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--ash);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+
+  & button {
+    display: grid;
+    place-content: center;
+    width: 44px;
+    height: 40px;
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+  }
+
+  & .next,
+  [dir='rtl'] & svg {
+    rotate: 180deg;
+  }
+
+  [dir='rtl'] & .next {
+    rotate: none;
+  }
+}
+
+.whole {
+  position: absolute;
+  z-index: 3;
+  inset-inline-end: 16px;
+  top: 16px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: #0b0b0b;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage,
+  .clip,
+  .image[data-developed] {
+    transition: none;
+  }
+
+  [data-developed] .thread path {
+    animation: none;
+  }
+}
+
+@media (max-width: 999.98px) {
+  .lightbox {
+    --pad: 14px;
+    --margin: 9px;
+    --rim: 7px;
+    --room-w: calc((100vw - 58px) / var(--ratio));
+    --ph: min(var(--room-w), max(300px, 100svh - 424px - var(--below)));
+  }
+
+  .housing {
+    border-radius: 14px;
+  }
+
+  .film {
+    border-radius: 9px;
+  }
+
+  /* The film moves up and down here, so its letters stand in the side margin, off the page. */
+  .lead {
+    inset: 0 auto 0 0;
+    flex-direction: row;
+    gap: 10px;
+    width: var(--margin);
+    height: auto;
+    padding: 12px 0;
+    font-size: 5px;
+    writing-mode: vertical-rl;
+
+    & b {
+      font-size: 8px;
+    }
+  }
+}

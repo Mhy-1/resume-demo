@@ -1,0 +1,141 @@
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  src: url('../fonts/schibsted-grotesk.woff2') format('woff2');
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Estedad;
+  src: url('../fonts/estedad-arabic.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC;
+}
+
+@font-face {
+  font-family: 'Martian Mono';
+  src: url('../fonts/martian-mono.woff2') format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --room: #0b0b0b;
+  --silver: #edf0f0;
+  --ash: #a4a9aa;
+  --line: #2b2d2d;
+  --raised: #171818;
+  --warm: #ff8a3c;
+  --sans: 'Schibsted Grotesk', Estedad, system-ui, sans-serif;
+  --mono: 'Martian Mono', Estedad, ui-monospace, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--room);
+  color: var(--silver);
+  font: 400 16px/1.5 var(--sans);
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+}
+
+/* The film hangs over the edge of the window, and must not make the page wider. */
+#root {
+  overflow-x: clip;
+}
+
+h1,
+h2,
+p,
+ol,
+ul,
+dl,
+dd,
+figure,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--silver);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--silver);
+  color: #0b0b0b;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The light box alone in the dark. */
+[data-only='lightbox'] {
+  & .app {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+
+  & .app > :not(.stand),
+  & .pager,
+  & .whole {
+    display: none;
+  }
+
+  & .stand {
+    position: static;
+    display: grid;
+    place-content: center;
+    min-height: 100svh;
+  }
+
+  & .lightbox {
+    --ph: min(calc(100svh - 114px), calc((100vw - 120px) / var(--ratio)));
+  }
+}

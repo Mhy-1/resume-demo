@@ -1,6 +1,7 @@
-import { hasArabicLetter, hasLatinLetter, letters } from './text';
+import { digits, hasArabicLetter, hasLatinLetter } from './text';
 import { middle, right } from './types';
 import type { Word } from './types';
+import { isBackwards } from './words';
 
 /** Words that share a line and belong to the same column. */
 export interface Row {
@@ -15,6 +16,12 @@ export interface Break {
   readonly to: Word;
 }
 
+interface Page {
+  readonly rtl: boolean;
+  /** Its Arabic is stored back to front. The order of such a file proves nothing about how a line is read. */
+  readonly turned: boolean;
+}
+
 /**
  * The order a person reads the page in: down the first column, then down the next one, line by line.
  *
@@ -27,11 +34,17 @@ export function readRows(words: readonly Word[], rtl: boolean): Row[] {
   const pages = [...new Set(words.map((word) => word.page))].sort((a, b) => a - b);
   return pages.flatMap((page) => {
     const here = words.filter((word) => word.page === page);
-    return readRegion(here, rtl).flatMap(({ lines }) => {
+    return readRegion(here, { rtl, turned: isTurned(here) }).flatMap(({ lines }) => {
       column += 1;
       return lines.map((line): Row => ({ words: line, column, page }));
     });
   });
+}
+
+/** Whether most of the Arabic among these words is stored back to front. */
+export function isTurned(words: readonly Word[]): boolean {
+  const arabic = words.filter((word) => word.rtl && word.seen.length > 1);
+  return arabic.filter(isBackwards).length * 2 > arabic.length;
 }
 
 export function breaksBetween(stored: readonly Word[], seen: readonly Word[]): Break[] {
@@ -49,17 +62,17 @@ interface Block {
   readonly lines: Word[][];
 }
 
-function readRegion(words: readonly Word[], rtl: boolean): Block[] {
+function readRegion(words: readonly Word[], page: Page): Block[] {
   if (!words.length) return [];
-  const lines = toLines(words, rtl);
-  const split = widestSplit(lines, rtl);
+  const lines = toLines(words, page);
+  const split = widestSplit(lines, page.rtl);
   if (!split) return [{ lines }];
 
   const { from, to, first, second } = split;
-  const above = readRegion(lines.slice(0, from).flat(), rtl);
-  const below = readRegion(lines.slice(to).flat(), rtl);
-  const a = readRegion(first, rtl);
-  const b = readRegion(second, rtl);
+  const above = readRegion(lines.slice(0, from).flat(), page);
+  const below = readRegion(lines.slice(to).flat(), page);
+  const a = readRegion(first, page);
+  const b = readRegion(second, page);
   const across: Block = { lines: lines.slice(from, to) };
   const readings = [
     [...a, ...b],
@@ -86,7 +99,7 @@ function closest<T>(readings: readonly T[], wordsOf: (reading: T) => readonly Wo
   return readings.reduce((best, reading) => (cost(reading) < cost(best) ? reading : best));
 }
 
-function toLines(words: readonly Word[], rtl: boolean): Word[][] {
+function toLines(words: readonly Word[], page: Page): Word[][] {
   const lines: Word[][] = [];
   for (const word of [...words].sort((a, b) => middle(a) - middle(b))) {
     const line = lines.at(-1);
@@ -95,40 +108,74 @@ function toLines(words: readonly Word[], rtl: boolean): Word[][] {
     if (line && Math.abs(middle(word) - level!) < height! * 0.45) line.push(word);
     else lines.push([word]);
   }
-  return lines.map((line) => {
-    const readings = [alongLine(line, rtl)];
-    if (canStartAtEitherSide(line)) readings.push(alongLine(line, !rtl));
-    return closest(readings, (words) => words);
-  });
+  return lines.map((line) => readLine(line, page));
+}
+
+const isArabic = (word: Word) => hasArabicLetter(word.stored);
+const isLatin = (word: Word) => hasLatinLetter(word.stored) && !isArabic(word);
+
+/**
+ * A line is read from the side of its page. Where it has letters of the other script it may have been
+ * written from the other side, which the stored order can tell, unless the file stores text back to front.
+ */
+function readLine(line: readonly Word[], page: Page): Word[] {
+  const turned = page.turned || line.some(isBackwards);
+  const sides = !turned && line.some(page.rtl ? isLatin : isArabic) ? [page.rtl, !page.rtl] : [page.rtl];
+  return closest(
+    sides.map((rtl) => fromSide(line, rtl, turned)),
+    (words) => words,
+  );
 }
 
 /**
- * A line in both scripts, such as "SQL و Python". Not one whose Arabic is stored back to front: there
- * the wrong side would agree with the stored order, which is the very thing that is wrong with it.
+ * Reads a line from the right or from the left. Words that run against that side stay together and
+ * keep their own direction: "Adobe Photoshop" in an Arabic line, and also a telephone number.
  */
-const canStartAtEitherSide = (line: readonly Word[]) =>
-  line.some((word) => hasLatinLetter(word.stored)) &&
-  line.some((word) => hasArabicLetter(word.stored)) &&
-  line.every((word) => letters(word.stored) === word.seen);
-
-/** Left to right or right to left, with runs of the other script kept in their own direction. */
-function alongLine(line: readonly Word[], rtl: boolean): Word[] {
-  const ordered = [...line].sort((a, b) => (rtl ? right(b) - right(a) : a.x - b.x));
-  const against = (word: Word) => (rtl ? hasLatinLetter(word.stored) && !hasArabicLetter(word.stored) : word.rtl);
-  const neutral = (word: Word) => !hasLatinLetter(word.stored) && !hasArabicLetter(word.stored);
-
-  for (let start = 0; start < ordered.length; start += 1) {
-    if (!against(ordered[start])) continue;
-    let end = start + 1;
-    for (let next = end; next < ordered.length && near(ordered[next - 1], ordered[next]); next += 1) {
-      if (against(ordered[next])) end = next + 1;
-      else if (!neutral(ordered[next])) break;
-    }
-    ordered.splice(start, end - start, ...ordered.slice(start, end).reverse());
-    start = end;
-  }
-  return ordered;
+function fromSide(line: readonly Word[], rtl: boolean, turned: boolean): Word[] {
+  const shown = [...line].sort((a, b) => a.x - b.x);
+  const against = rtl ? isLatin : isArabic;
+  const groups: Word[][] = [];
+  shown.forEach((word, index) => {
+    if (index > 0 && staysWith(shown, index, rtl, turned)) groups.at(-1)!.push(word);
+    else groups.push([word]);
+  });
+  if (rtl) return groups.reverse().flat();
+  // Numbers alone never run to the left on a page that is read to the right.
+  return groups.flatMap((group) => (group.some(against) ? group.reverse() : group));
 }
+
+/** Whether a word belongs to the group of the word on its left, which runs against the side of the line. */
+function staysWith(shown: readonly Word[], index: number, rtl: boolean, turned: boolean): boolean {
+  const [against, along] = rtl ? [isLatin, isArabic] : [isArabic, isLatin];
+  const [left, word] = [shown[index - 1], shown[index]];
+  if (along(left) || along(word) || !near(left, word)) return false;
+  if (against(left) && against(word)) return true;
+
+  // Numbers and signs have no direction of their own. The order they are stored in tells, if it can be trusted.
+  const step = rtl ? word.id - left.id : left.id - word.id;
+  if (!turned && Math.abs(step) === 1) return step === 1;
+
+  // Otherwise as text is laid out: signs between two such words, and numbers that follow one.
+  let first = index - 1;
+  while (first > 0 && !against(shown[first]) && !along(shown[first - 1]) && near(shown[first - 1], shown[first]))
+    first -= 1;
+  let last = index;
+  while (
+    last < shown.length - 1 &&
+    !against(shown[last]) &&
+    !along(shown[last + 1]) &&
+    near(shown[last], shown[last + 1])
+  )
+    last += 1;
+  const [before, after] = [against(shown[first]), against(shown[last])];
+  if (before && after) return true;
+  const numbers = (from: number, to: number) => shown.slice(from, to).every((item) => /^[(+]?\d/.test(item.stored));
+  if (before || after) return rtl ? before && numbers(first + 1, index + 1) : after && numbers(index - 1, last);
+  return rtl && opensNumber(shown[first]) && !opensNumber(shown[last]);
+}
+
+/** How a telephone number begins, and does not end. */
+const opensNumber = (word: Word) => /^(?:[(+]|0)/.test(digits(word.stored));
 
 const near = (a: Word, b: Word) => Math.max(b.x - right(a), a.x - right(b)) < a.size * 1.5;
 
@@ -199,7 +246,7 @@ function flush(lines: readonly (readonly Word[])[]): number {
  * right? It is a column when it has its own rhythm: lines of its own, or a heading.
  */
 function standsAlone(first: readonly Word[], second: readonly Word[]): boolean {
-  const lines = toLines(second, false);
+  const lines = toLines(second, { rtl: false, turned: false });
   const alone = lines.filter(
     (line) => !first.some((word) => Math.abs(middle(word) - middle(line[0])) < word.size * 0.3),
   );

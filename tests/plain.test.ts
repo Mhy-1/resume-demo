@@ -134,3 +134,16 @@ test('other words of a footer stay at the end, and are never the name or the rol
     { title: '', lines: ['Confidential, page 1'] },
   ]);
 });
+
+test('an address that is in the body and in the footer is listed once, and a footer loses no more than that', () => {
+  const footer = (text: string, x: number) => run(text, x, 740, { part: 'footer' });
+  const cv = rebuilt([
+    run('Mara Ellison', 40, 40, { size: 24 }),
+    run('mara@example.com, maraellison.example', 40, 70),
+    run('Experience', 40, 100, { font: 'bold' }),
+    run('Designer at a bank for six years.', 40, 116),
+    footer('Page 1 | mara@example.com | MaraEllison.example | Confidential', 40),
+  ]);
+  assert.deepEqual([cv.email, cv.links], ['mara@example.com', 'maraellison.example']);
+  assert.deepEqual(cv.sections.at(-1), { title: '', lines: ['Page 1 | Confidential'] });
+});

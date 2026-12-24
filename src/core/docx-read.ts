@@ -57,7 +57,7 @@ export function readDocx(bytes: Uint8Array): WordFile {
     const references = sections.flatMap((section) => elements(section, `${kind}Reference`));
     const names = new Set(references.map((node) => targets.get(node.attributes.id)));
     return [...names].flatMap((name) => {
-      const root = name && open(`word/${name}`);
+      const root = name && open(name.startsWith('/') ? name.slice(1) : `word/${name.replace(/^\.\//, '')}`);
       return root ? blocksOf(root, styles, kind) : [];
     });
   };

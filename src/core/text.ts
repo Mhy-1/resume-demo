@@ -31,7 +31,7 @@ export function digits(text: string): string {
 /**
  * Two spellings that a person would call the same word become the same string:
  * case, accents, Arabic vowel marks and tatweel, the forms of alef, ya and ta marbuta,
- * hamza carriers, digits, and curly punctuation. For matching only, never for display.
+ * hamza carriers, the look-alikes that some fonts store, digits, and curly punctuation. For matching only, never for display.
  */
 export function normalise(text: string): string {
   return digits(letters(text))
@@ -40,7 +40,7 @@ export function normalise(text: string): string {
     .replace(/\u0640/g, '')
     .replace(/[\u0671\u0622\u0623\u0625]/g, '\u0627')
     .replace(/[\u0649\u06cc]/g, '\u064a')
-    .replace(/[\u0629\u06d5]/g, '\u0647')
+    .replace(/[\u0629\u06be\u06c1\u06d5]/g, '\u0647')
     .replace(/\u0624/g, '\u0648')
     .replace(/\u0626/g, '\u064a')
     .replace(/\u06a9/g, '\u0643')

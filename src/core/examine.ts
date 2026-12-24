@@ -1,12 +1,12 @@
 import { recognise } from './facts';
 import type { Fact } from './facts';
-import { breaksBetween, readRows } from './order';
+import { breaksBetween, isTurned, readRows } from './order';
 import type { Break, Row } from './order';
 import { findSpaced, joinSpaced } from './spaced';
 import { isIcon, isLost, letters, readsRightToLeft } from './text';
 import { around, bottom, right } from './types';
 import type { Box, Picture, Source, Word } from './types';
-import { toWords } from './words';
+import { isBackwards, toWords } from './words';
 
 export type FindingKind =
   | 'empty'
@@ -75,12 +75,6 @@ export function examine(source: Source): Report {
   return { ...report, findings: findingsOf(report, spaced) };
 }
 
-/** Shapes and lost marks are other faults: only the order of the letters counts here. */
-const isBackwards = (word: Word) => {
-  const plain = (text: string) => [...letters(text)].filter((letter) => !isLost(letter)).join('');
-  return word.rtl && plain(word.stored) !== plain(word.seen);
-};
-
 /** Columns that have another column beside them, as opposed to blocks stacked on one another. */
 function besideOthers(rows: readonly Row[]): Set<number> {
   const blocks = [...new Set(rows.map((row) => row.column))].map((column) => {
@@ -94,14 +88,23 @@ function besideOthers(rows: readonly Row[]): Set<number> {
 
 function causesOf(breaks: readonly Break[], rows: readonly Row[], beside: ReadonlySet<number>): Report['breaks'] {
   const rowOf = new Map(rows.flatMap((row) => row.words.map((word) => [word.id, row] as const)));
+  const pages = new Set(rows.map((row) => row.page));
+  const turnedPages = new Set(
+    [...pages].filter((page) => isTurned(rows.filter((row) => row.page === page).flatMap((row) => row.words))),
+  );
+  // A line of numbers cannot show that it is backwards. On such a page, a jump inside it does.
+  const turnedRows = new Set(rows.filter((row) => row.words.some(isBackwards)));
+  for (const { from, to } of breaks) {
+    const row = rowOf.get(from.id)!;
+    if (row === rowOf.get(to.id) && turnedPages.has(row.page)) turnedRows.add(row);
+  }
   return breaks.map((jump) => {
     const from = rowOf.get(jump.from.id)!;
     const to = rowOf.get(jump.to.id)!;
     const crosses =
       from.page === to.page && from.column !== to.column && (beside.has(from.column) || beside.has(to.column));
     if (crosses) return { ...jump, cause: 'columns' };
-    const turned = [jump.from, jump.to].some(isBackwards) || (from === to && from.words.some(isBackwards));
-    return { ...jump, cause: turned ? 'backwards' : 'order' };
+    return { ...jump, cause: turnedRows.has(from) || turnedRows.has(to) ? 'backwards' : 'order' };
   });
 }
 

@@ -315,6 +315,24 @@ test('a correction survives a browser that cannot set the page again, or cannot 
   await expect(page.getByLabel('Phone')).toHaveValue('+1 (503) 555-0177');
 });
 
+test('the telephone number of an Arabic CV is shown as it is dialled, in its field, on the page and on paper', async ({
+  page,
+}) => {
+  await page.goto('/?lang=ar');
+  await developed(page).waitFor();
+  const file = readFileSync(join(import.meta.dirname, '../files/arabic-from-chrome.pdf'));
+  await putOn(page, 'noura.pdf', 'application/pdf', file);
+  await expect(page.locator('.lead')).toContainText('noura.pdf');
+  await page.getByRole('tab', { name: 'النسخة البسيطة' }).click();
+  const field = page.getByLabel('الهاتف');
+  await expect(field).toHaveValue('+966 50 123 4567');
+  expect(await field.evaluate((node) => getComputedStyle(node).direction)).toBe('ltr');
+  await page.emulateMedia({ media: 'print' });
+  const line = page.locator('.print p').filter({ hasText: /^\+966 50 123 4567$/ });
+  await expect(line).toHaveCSS('direction', 'ltr');
+  await expect(line).toHaveCSS('text-align', 'right');
+});
+
 test('a field that its owner clears says nothing about other sections', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Plain', exact: true }).click();

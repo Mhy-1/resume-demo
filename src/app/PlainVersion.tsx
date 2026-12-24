@@ -34,7 +34,7 @@ export function PlainVersion({ cv, found, report, changed, onChange, onDownload,
         id={`cv-${id}`}
         value={cv[id].replace(/[\p{Co}\p{Cc}\ufffd]/gu, '▯')}
         onChange={(event) => set({ [id]: event.target.value })}
-        dir="auto"
+        dir={id === 'phone' || id === 'email' ? 'ltr' : 'auto'}
         autoComplete="off"
         aria-describedby={hint && `hint-${id}`}
       />

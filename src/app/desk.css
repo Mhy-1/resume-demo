@@ -485,6 +485,10 @@ input:not([type='file']) {
     gap: 14px;
   }
 
+  [dir='rtl'] & input[dir='ltr'] {
+    text-align: right;
+  }
+
   & fieldset input {
     margin-bottom: 6px;
     font-weight: 600;

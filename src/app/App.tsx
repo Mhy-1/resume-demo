@@ -350,9 +350,13 @@ function Print({ cv }: { cv: PlainCv }) {
   const tags = { Title: 'h1', Subtitle: 'p', Heading1: 'h2', Entry: 'h3', ListBullet: 'li', Normal: 'p' } as const;
   return (
     <article className="print" dir={cv.rtl ? 'rtl' : 'ltr'} lang={cv.rtl ? 'ar' : 'en'}>
-      {outline(cv).map(({ role, text }, index) => {
+      {outline(cv).map(({ role, text, ltr }, index) => {
         const Tag = tags[role];
-        return <Tag key={index}>{text}</Tag>;
+        return (
+          <Tag key={index} dir={ltr && 'ltr'} className={ltr && 'far'}>
+            {text}
+          </Tag>
+        );
       })}
     </article>
   );

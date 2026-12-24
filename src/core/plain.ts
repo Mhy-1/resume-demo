@@ -1,9 +1,9 @@
-import { headingOf } from './facts';
+import { endsWithDate, headingOf } from './facts';
 import type { Fact } from './facts';
 import type { Report } from './examine';
 import type { Row } from './order';
 import { findSpaced, joinSpaced } from './spaced';
-import { hasArabicLetter, isIcon } from './text';
+import { hasArabicLetter, isIcon, normalise } from './text';
 import { right } from './types';
 import type { Word } from './types';
 
@@ -94,15 +94,22 @@ export function rebuild(report: Report): PlainCv {
     return kept.length || (section.title && !isContact) ? [{ title: section.title, lines: kept }] : [];
   });
 
+  // The same address in the body and in a footer is one address.
+  const main = [facts('phone')[0], facts('email')[0]].map(factText);
+  const further = [...facts('phone'), ...facts('email')].map(factText);
+  const listed = new Set(main.map(normalise));
+  const extra = [...further, ...links].filter((entry) => {
+    const key = normalise(entry);
+    return !listed.has(key) && listed.add(key);
+  });
+
   return {
     rtl: report.rtl,
     name: name?.text ?? '',
     headline: headline?.text ?? '',
-    phone: facts('phone').slice(0, 1).map(factText).join(),
-    email: facts('email').slice(0, 1).map(factText).join(),
-    links: [...facts('phone').slice(1).map(factText), ...facts('email').slice(1).map(factText), ...links].join(
-      report.rtl ? '، ' : ', ',
-    ),
+    phone: main[0],
+    email: main[1],
+    links: extra.join(report.rtl ? '، ' : ', '),
     sections: plain,
   };
 }
@@ -112,11 +119,18 @@ function spoken(words: readonly Word[], rtl: boolean): string {
   return words
     .map((word, index) => {
       const next = words[index + 1];
-      const apart = next && Math.max(next.x - right(word), word.x - right(next)) > word.size * 2.2;
+      const apart = next && emptyBetween(word, next, words) > word.size * 2.2;
       return word.seen + (apart && /[\p{L}\p{N})]$/u.test(word.seen) ? (rtl ? '،' : ',') : '');
     })
     .join(' ')
     .trim();
+}
+
+/** The empty space between two words that are read one after the other. Other words can stand between them. */
+function emptyBetween(a: Word, b: Word, line: readonly Word[]): number {
+  const [left, end] = a.x < b.x ? [right(a), b.x] : [right(b), a.x];
+  const inside = line.filter((word) => word !== a && word !== b && right(word) > left && word.x < end);
+  return inside.length ? 0 : end - left;
 }
 
 /** Known headings, and lines set exactly like most of them. */
@@ -139,16 +153,16 @@ const styleOf = (line: Line) => `${line.words[0].font}/${line.words[0].size}`;
 const tidyHeading = (text: string) =>
   text === text.toUpperCase() && /\p{Lu}/u.test(text) ? text[0] + text.slice(1).toLowerCase() : text.replace(/:$/, '');
 
+/** A line without some of its words, and without the separators that stood around them. */
 function without(line: Line, ids: ReadonlySet<number>): Line {
   const words = line.words.filter((word) => !ids.has(word.id));
-  return {
-    ...line,
-    words,
-    text: words
-      .map((word) => word.seen)
-      .join(' ')
-      .replace(/^[\s,;|،·•-]+|[\s,;|،·•-]+$/g, ''),
-  };
+  if (words.length === line.words.length) return line;
+  const text = words
+    .map((word) => word.seen)
+    .join(' ')
+    .replace(/([,;|،·•-])(?:\s+[,;|،·•-])+(?=\s|$)/g, '$1')
+    .replace(/^[\s,;|،·•-]+|[\s,;|،·•-]+$/g, '');
+  return { ...line, words, text };
 }
 
 /** Joins lines that were only broken by the width of the column, and lists that were set one word to a line. */
@@ -174,7 +188,7 @@ function continues(previous: Line, line: Line, block: readonly Line[]): boolean 
   const drop = first.y - start.y;
   if (previous.row.page !== line.row.page || drop <= 0 || drop > first.size * 1.9) return false;
   if (styleOf(previous) !== styleOf(line) || end.font !== start.font) return false;
-  if (/[.!?:؟]$/.test(previous.text) || /^[•●▪◦‣·*–-]\s/.test(line.text)) return false;
+  if (/[.!?:؟]$/.test(previous.text) || endsWithDate(previous.text) || /^[•●▪◦‣·*–-]\s/.test(line.text)) return false;
 
   const width = (words: readonly Word[]) => Math.max(...words.map(right)) - Math.min(...words.map((word) => word.x));
   const widest = Math.max(...block.map((other) => width(other.words)));

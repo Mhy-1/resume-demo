@@ -59,6 +59,12 @@ export function toWords(items: readonly TextItem[]): Word[] {
   });
 }
 
+/** Whether the letters are stored against the way they are read. Letter shapes and lost marks are other faults. */
+export function isBackwards(word: Word): boolean {
+  const plain = (text: string) => [...letters(text)].filter((letter) => !isLost(letter)).join('');
+  return word.rtl && plain(word.stored) !== plain(word.seen);
+}
+
 function split(item: TextItem, index: number): Piece[] {
   const parts = item.text.match(/\s+|\S+/gu) ?? [];
   const scale = item.width / (advance(item.text) || 1);

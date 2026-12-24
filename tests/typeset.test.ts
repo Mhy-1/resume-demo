@@ -65,6 +65,20 @@ test('a phrase in the other script keeps its own direction, also when it is in s
   }
 });
 
+test('a date that fits after a right tab stays on its line, whatever its width is made of', () => {
+  const roll = dice(77);
+  for (let round = 0; round < 6000; round += 1) {
+    const factor = 0.3 + roll() * 0.4;
+    const fractional = (text: string, size: number) =>
+      [...text].reduce((sum, letter) => sum + (0.1 + ((letter.charCodeAt(0) * 7) % 13) / 17) * size * factor, 0);
+    const wide = { width: 300 + roll() * 400, height: 700, margin: 30 + roll() * 20 };
+    const parts = [run('2017 – ', roll() > 0.5), run('2021', roll() > 0.5)];
+    const block = paragraph([run('Halden Bank\t'), ...parts], { endStop: 1000 });
+    const { items } = typeset([block], wide, fractional, 'docx').source;
+    assert.equal(new Set(items.map((item) => item.y)).size, 1, `split in round ${round}`);
+  }
+});
+
 test('a tab always leaves a gap that can be seen', () => {
   assert.deepEqual(words([paragraph([run('Company\t 2019')], { endStop: 40 })]), ['Company', '2019']);
   // Seven characters of five points end at 35, one point before the stop at 36.
@@ -79,6 +93,21 @@ test('long text after an ordinary tab starts on the line of the tab and wraps wo
     assert.equal(second.y, first.y, `${label} is alone on its line`);
     assert.ok(new Set(items.map((item) => item.y)).size > 2);
     assert.ok(items.every((item) => right(item) <= 350.01));
+  }
+});
+
+test('a number stays behind the word it follows, as Word and browsers set it', () => {
+  for (const [text, rtl, order] of [
+    ['IELTS 7.5', true, ['IELTS', '7.5']],
+    ['شهادة AWS Certified 2021', true, ['AWS', 'Certified', '2021', 'شهادة']],
+    ['خبرة في Python 3 و SQL', true, ['SQL', 'و', 'Python', '3', 'في', 'خبرة']],
+    ['بنك الواحة 2017 – 2021', true, ['2021', '–', '2017', 'الواحة', 'بنك']],
+    ['Speaks العربية 2021 daily', false, ['Speaks', '2021', 'العربية', 'daily']],
+  ] as const) {
+    const { source } = set([paragraph([run(text)], { rtl })]);
+    const shown = [...source.items].sort((a, b) => a.x - b.x).map((item) => item.text);
+    assert.deepEqual(shown, order, text);
+    assert.equal(examine(source).breaks.length, 0, text);
   }
 });
 

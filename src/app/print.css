@@ -44,6 +44,10 @@
       margin: 0 0 2pt;
     }
 
+    & .far {
+      text-align: right;
+    }
+
     & li {
       display: list-item;
       margin-inline-start: 13pt;

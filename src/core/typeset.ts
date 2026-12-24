@@ -228,6 +228,8 @@ function breakLines(block: Extract<Block, { kind: 'text' }>, width: number, meas
   const lines: Line[] = [];
   // The least that a tab has to leave for two words to be seen as two.
   const gap = tallestOf(block.runs) * 0.8;
+  // The same widths added in another order differ by a hair, and that is no reason to break a line.
+  const edge = width + 0.01;
 
   for (const row of unitsOf(block.runs, measure)) {
     let line: Line = { pieces: [], width: 0 };
@@ -242,14 +244,14 @@ function breakLines(block: Extract<Block, { kind: 'text' }>, width: number, meas
         const free = line.width ? line.width + gap : 0;
         pen = Math.max(stop, free, 0);
         // What is set to the right stays together. Everything else wraps word by word, as below.
-        if (ends && line.width && pen + total > width) {
+        if (ends && line.width && pen + total > edge) {
           lines.push((line = { pieces: [], width: 0 }));
           pen = Math.max(stop, 0);
         }
       }
       group.forEach((unit, at) => {
         const space = at ? unit.space : 0;
-        if (line.width && pen + space + widthOf(unit) > width) {
+        if (line.width && pen + space + widthOf(unit) > edge) {
           lines.push((line = { pieces: [], width: 0 }));
           pen = 0;
         } else pen += space;
@@ -265,7 +267,7 @@ function breakLines(block: Extract<Block, { kind: 'text' }>, width: number, meas
   return lines;
 }
 
-/** Words of the other script that stand together are read their own way, so they change places. */
+/** Words of the other script that stand together, and numbers after them, are read their own way, so they change places. */
 function inOwnDirection(pieces: readonly Piece[], rtl: boolean): Piece[] {
   const [own, other] = rtl ? [hasArabicLetter, hasLatinLetter] : [hasLatinLetter, hasArabicLetter];
   const result = [...pieces];
@@ -276,7 +278,7 @@ function inOwnDirection(pieces: readonly Piece[], rtl: boolean): Piece[] {
       const { text, start, run } = pieces[next];
       const before = pieces[next - 1];
       if (own(text) || start - before.start - before.width > run.size * 1.5) break;
-      if (other(text)) last = next;
+      if (other(text) || (last === next - 1 && /^[(+]?\d/.test(text))) last = next;
     }
     const [from, to] = [pieces[first].start, pieces[last].start + pieces[last].width];
     for (let index = first; index <= last; index += 1) {

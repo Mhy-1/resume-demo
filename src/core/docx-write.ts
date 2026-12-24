@@ -12,13 +12,24 @@ const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
 
 export type PlainRole = 'Title' | 'Subtitle' | 'Heading1' | 'Entry' | 'ListBullet' | 'Normal';
 
+export interface PlainLine {
+  readonly role: PlainRole;
+  readonly text: string;
+  /** Read from the left, although the CV is read from the right. */
+  readonly ltr?: true;
+}
+
 /** The paragraphs of a plain CV, one column, top to bottom. The page, the Word file and the print all use these. */
-export function outline(cv: PlainCv): { role: PlainRole; text: string }[] {
+export function outline(cv: PlainCv): PlainLine[] {
   const comma = cv.rtl ? '، ' : ', ';
-  const lines: { role: PlainRole; text: string }[] = [
+  // In a line that runs to the left, "+966 50 123" is shown as "123 50 966+". A mark that turns it
+  // round would be one more character for a parser to trip on, so it gets a line of its own.
+  const alone = cv.rtl && /\d\D+\d/.test(cv.phone);
+  const lines: PlainLine[] = [
     { role: 'Title', text: cv.name },
     { role: 'Subtitle', text: cv.headline },
-    { role: 'Normal', text: [cv.phone, cv.email, cv.links].filter((text) => text.trim()).join(comma) },
+    ...(alone ? [{ role: 'Normal', text: cv.phone, ltr: true } as const] : []),
+    { role: 'Normal', text: [alone ? '' : cv.phone, cv.email, cv.links].filter((text) => text.trim()).join(comma) },
     ...cv.sections.flatMap((section) => [
       { role: 'Heading1' as const, text: section.title },
       ...section.lines.map((line) =>
@@ -34,7 +45,7 @@ export function outline(cv: PlainCv): { role: PlainRole; text: string }[] {
 /** Writes a Word file: real heading and list styles, right to left where the CV is. */
 export function writeDocx(cv: PlainCv, page: { readonly width: number; readonly height: number }): Uint8Array {
   const paragraphs = outline(cv)
-    .map(({ role, text }) => paragraph(role, text, cv.rtl))
+    .map((line) => paragraph(line, cv.rtl))
     .join('');
   const section = `<w:sectPr><w:pgSz w:w="${Math.round(page.width * 20)}" w:h="${Math.round(page.height * 20)}"/><w:pgMar w:top="1200" w:right="1300" w:bottom="1200" w:left="1300" w:header="700" w:footer="700" w:gutter="0"/>${cv.rtl ? '<w:bidi/>' : ''}</w:sectPr>`;
   const files: Record<string, string> = {
@@ -49,10 +60,11 @@ export function writeDocx(cv: PlainCv, page: { readonly width: number; readonly 
   return zipSync(Object.fromEntries(Object.entries(files).map(([name, xml]) => [name, strToU8(head + xml)])));
 }
 
-function paragraph(role: PlainRole, text: string, rtl: boolean): string {
+function paragraph({ role, text, ltr }: PlainLine, rtl: boolean): string {
   // Word ignores a paragraph whose properties are out of the order the schema gives them.
-  const properties = `<w:pPr><w:pStyle w:val="${role}"/>${rtl ? '<w:bidi/>' : ''}</w:pPr>`;
-  const runs = splitScripts(text, rtl).map(
+  const direction = ltr ? '<w:bidi w:val="0"/><w:jc w:val="right"/>' : rtl ? '<w:bidi/>' : '';
+  const properties = `<w:pPr><w:pStyle w:val="${role}"/>${direction}</w:pPr>`;
+  const runs = splitScripts(text, rtl && !ltr).map(
     ({ part, arabic }) =>
       `<w:r>${arabic ? '<w:rPr><w:rtl/></w:rPr>' : ''}<w:t xml:space="preserve">${escapeXml(part)}</w:t></w:r>`,
   );

@@ -307,3 +307,36 @@ test('headers and footers of every section are read, each of them once', () => {
     [['outside', 4]],
   );
 });
+
+test('a header is found by a target from the root of the package too', () => {
+  for (const target of ['header1.xml', '/word/header1.xml', './header1.xml']) {
+    const report = wordsOf(
+      wordFile(`${p('Experience')}<w:sectPr><w:headerReference w:type="default" r:id="rId7"/></w:sectPr>`, {
+        'word/_rels/document.xml.rels': `<Relationships><Relationship Id="rId7" Target="${target}"/></Relationships>`,
+        'word/header1.xml': `<w:hdr ${w}>${p('Mara')}</w:hdr>`,
+      }),
+    );
+    assert.deepEqual(
+      report.words.map((word) => word.stored),
+      ['Mara', 'Experience'],
+      target,
+    );
+  }
+});
+
+test('a Western telephone number in an Arabic CV has a line of its own that runs left to right', () => {
+  const file = writeDocx({ ...arabic, phone: '+966 50 123 4567' }, letter);
+  const xml = strFromU8(unzipSync(file)['word/document.xml']);
+  const [paragraph] = xml.match(/<w:p>(?:(?!<\/w:p>).)*\+966.*?<\/w:p>/)!;
+  assert.match(paragraph, /<w:pPr><w:pStyle [^>]+\/><w:bidi w:val="0"\/><w:jc w:val="right"\/><\/w:pPr>/);
+  assert.match(paragraph, />\+966 50 123 4567</);
+
+  const { source } = open(file);
+  const at = Object.fromEntries(source.items.map((item) => [item.text, item.x]));
+  assert.ok(at['+966'] < at['50'] && at['50'] < at['123'] && at['123'] < at['4567']);
+  const report = examine(source);
+  assert.deepEqual(report.findings, []);
+  assert.equal(report.recognised.find((fact) => fact.kind === 'phone')?.value, '+966 50 123 4567');
+  // Arabic-Indic digits are laid out from the right in any line, so they stay with the rest.
+  assert.ok(outline(arabic).some((line) => line.text.startsWith('٠١١ ٠٠٠ ٠١٣٢، noura@example.com')));
+});

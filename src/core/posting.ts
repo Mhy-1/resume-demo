@@ -84,8 +84,9 @@ export function termsOf(posting: string): Term[] {
         const word = words[at + index];
         return !taken.has(at + index) && isSame(word, part) && (!exactCase || word.raw === part.raw);
       });
-      if (!here || (exactCase && opensSentence(posting, words[at]))) continue;
-      if (!standsAlone(posting, words[at].start, words[at + parts.length - 1].end)) continue;
+      if (!here) continue;
+      const [first, last] = [words[at], words[at + parts.length - 1]];
+      if (exactCase && (opensSentence(posting, first) || !standsAlone(posting, first.start, last.end))) continue;
       if (inOnePhrase(posting, words.slice(at, at + parts.length))) add(name, at, parts.length);
     }
   }
@@ -161,8 +162,9 @@ const ending =
 const single = new Set(skills.flatMap((skill) => (tokens(skill.name).length === 1 ? [tokens(skill.name)[0].key] : [])));
 
 /**
- * The R in "R&D" and the Go in "Go-to-market" are parts of another word. A neighbour that is joined
- * without a space is only allowed when it is an ending, or a skill itself as in "UX-UI".
+ * Asked only of skills that are everyday words too. The R in "R&D" and the Go in "Go-to-market" are
+ * parts of another word, unless what is joined to them is an ending or another skill. The AWS in
+ * "AWS-certified" can only be AWS.
  */
 function standsAlone(text: string, start: number, end: number): boolean {
   const before = /[\p{L}\p{N}]+(?=[&-]$)/u.exec(text.slice(Math.max(0, start - 40), start));
@@ -236,13 +238,12 @@ function placesOf(wanted: readonly Token[], text: readonly Entry[], exactCase: b
       (part, index) => isSame(entries[index].token, part) && (!exactCase || entries[index].token.raw === part.raw),
     );
     const [first, last] = [entries[0], entries[entries.length - 1]];
-    const whole =
-      standsAlone(
-        first.word.seen,
-        first.token.start,
-        first.word === last.word ? last.token.end : first.word.seen.length,
-      ) && standsAlone(last.word.seen, first.word === last.word ? first.token.start : 0, last.token.end);
-    if (same && whole && entries.every((entry, part) => part === 0 || followsOn(entries[part - 1], entry)))
+    const alone =
+      !exactCase ||
+      (standsAlone(first.word.seen, first.token.start, first.token.end) &&
+        standsAlone(last.word.seen, last.token.start, last.token.end)) ||
+      (first !== last && first.word === last.word && standsAlone(first.word.seen, first.token.start, last.token.end));
+    if (same && alone && entries.every((entry, part) => part === 0 || followsOn(entries[part - 1], entry)))
       places.push([...new Set(entries.map((entry) => entry.word))]);
   }
   return places;

@@ -41,7 +41,7 @@ export interface Typeset {
   readonly source: Source;
   /** List bullets. They are drawn on the page but are not text, in the file or here. */
   readonly bullets: readonly (Box & { readonly page: number })[];
-  /** Whether the text went on after the last page that was asked for. */
+  /** Whether there was more than the limits let through. */
   readonly more: boolean;
 }
 
@@ -57,7 +57,7 @@ export function typeset(
   sheet: Sheet,
   measure: Measure,
   format: Source['format'],
-  limit = Infinity,
+  limits = { pages: Infinity, letters: Infinity },
 ): Typeset {
   const items: TextItem[] = [];
   const pictures: Picture[] = [];
@@ -65,6 +65,25 @@ export function typeset(
   const last = sheet.height - sheet.margin;
   let pages = 1;
   let more = false;
+  let room = limits.letters;
+
+  /** Takes a paragraph while there is room for it, and ends at a whole word where there is not. */
+  const take = (runs: readonly Run[]): readonly Run[] => {
+    const text = runs.map((run) => run.text).join('');
+    if (text.length <= room) {
+      room -= text.length;
+      return runs;
+    }
+    let end = room;
+    while (end > 0 && /\S/u.test(text[end])) end -= 1;
+    room = 0;
+    more = true;
+    return runs.flatMap((run) => {
+      const kept = run.text.slice(0, end);
+      end -= kept.length;
+      return kept ? [{ ...run, text: kept }] : [];
+    });
+  };
 
   /**
    * Sets blocks down a column and returns where the column ends, counted over all pages. A block that
@@ -96,7 +115,7 @@ export function typeset(
       page += 1;
       local = sheet.margin;
     }
-    if (page >= limit) {
+    if (page >= limits.pages) {
       more = true;
       return null;
     }
@@ -135,13 +154,14 @@ export function typeset(
     top: number,
     part?: Part,
   ): number => {
+    const runs = take(block.runs);
     const indent = block.bullet ? 13 : 0;
-    const tallest = Math.max(...block.runs.map((run) => run.size), 1);
+    const tallest = tallestOf(runs);
     const leading = tallest * 1.38;
     let y = top + (block.before ?? 0);
-    if (!block.runs.some((run) => run.text.trim())) return y + leading * 0.6;
+    if (!runs.some((run) => run.text.trim())) return y + leading * 0.6;
 
-    for (const [index, line] of breakLines(block, width - indent, measure).entries()) {
+    for (const [index, line] of breakLines({ ...block, runs }, width - indent, measure).entries()) {
       const place = fit(y, leading);
       if (!place) break;
       const slack = width - indent - line.width;
@@ -207,7 +227,7 @@ interface Unit {
 function breakLines(block: Extract<Block, { kind: 'text' }>, width: number, measure: Measure): Line[] {
   const lines: Line[] = [];
   // The least that a tab has to leave for two words to be seen as two.
-  const gap = Math.max(...block.runs.map((run) => run.size)) * 0.8;
+  const gap = tallestOf(block.runs) * 0.8;
 
   for (const row of unitsOf(block.runs, measure)) {
     let line: Line = { pieces: [], width: 0 };
@@ -221,14 +241,15 @@ function breakLines(block: Extract<Block, { kind: 'text' }>, width: number, meas
         const stop = ends ? Math.min(block.endStop, width) - total : (Math.floor(pen / tabStop) + 1) * tabStop;
         const free = line.width ? line.width + gap : 0;
         pen = Math.max(stop, free, 0);
-        if (line.width && total && pen + total > width) {
+        // What is set to the right stays together. Everything else wraps word by word, as below.
+        if (ends && line.width && pen + total > width) {
           lines.push((line = { pieces: [], width: 0 }));
-          pen = ends ? Math.max(stop, 0) : 0;
+          pen = Math.max(stop, 0);
         }
       }
       group.forEach((unit, at) => {
         const space = at ? unit.space : 0;
-        if (at && pen + space + widthOf(unit) > width) {
+        if (line.width && pen + space + widthOf(unit) > width) {
           lines.push((line = { pieces: [], width: 0 }));
           pen = 0;
         } else pen += space;
@@ -268,6 +289,7 @@ function inOwnDirection(pieces: readonly Piece[], rtl: boolean): Piece[] {
 }
 
 const tabStop = 36;
+const tallestOf = (runs: readonly Run[]) => runs.reduce((most, run) => Math.max(most, run.size), 1);
 const widthOf = (unit: Unit) => unit.parts.reduce((sum, part) => sum + part.width, 0);
 
 /** The words of a paragraph, by line as the file breaks it, and inside a line by tab. */

@@ -9,14 +9,17 @@ import { pageLimit } from './pdf-source';
 const family = '"Schibsted Grotesk", Estedad, sans-serif';
 const letter: Sheet = { width: 612, height: 792, margin: 64 };
 
+/** Several times what the pages can hold in a size that can be read. */
+const limits = { pages: pageLimit, letters: 200_000 };
+
 export const openDocx = (bytes: Uint8Array) => {
   const { blocks, sheet } = readDocx(bytes);
   return setPages(blocks, sheet, 'docx');
 };
 
 export function openText(text: string): Promise<Opened> {
-  // Far more than the pages that are shown can hold.
-  const start = text.slice(0, 400_000);
+  // One letter more than will be set, so that a cut is noticed.
+  const start = text.slice(0, limits.letters + 1);
   const rtl = readsRightToLeft([start]);
   const blocks = start
     .split(/\r\n?|\n/)
@@ -32,7 +35,7 @@ async function setPages(blocks: readonly Block[], sheet: Sheet, format: Source['
     ruler.font = `${bold ? 700 : 400} 100px ${family}`;
     return (ruler.measureText(text).width * size) / 100;
   };
-  const { source, bullets, more } = typeset(blocks, sheet, measure, format, pageLimit);
+  const { source, bullets, more } = typeset(blocks, sheet, measure, format, limits);
 
   return {
     source,

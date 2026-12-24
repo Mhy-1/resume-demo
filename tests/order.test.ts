@@ -82,6 +82,16 @@ test('a heading over two columns is read before both', () => {
   assert.deepEqual(seenIn([...byHeight, title])[0], title.text);
 });
 
+test('a large name is not torn apart where its word space falls on the gutter below it', () => {
+  // At 64 points the space after "Evangeline" runs from 360 to 392, exactly above the gutter.
+  const name = run('Evangeline Moss', 40, 30, { size: 64 });
+  const below = (items: readonly TextItem[]) => items.map((item) => ({ ...item, y: item.y + 20 }));
+  const besides = sideColumn.map((item) => ({ ...item, x: 392 }));
+  for (const columns of [[...mainColumn, ...besides], [...mainColumn, ...besides].sort((a, b) => a.y - b.y)]) {
+    assert.deepEqual(seenIn([name, ...below(columns)]), ['Evangeline Moss', ...main, ...side]);
+  }
+});
+
 test('a right-to-left page is read from its right column', () => {
   const rightColumn = [
     'خبرة عملية في تصميم المنتجات',

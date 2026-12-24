@@ -46,12 +46,14 @@ export function rebuild(report: Report): PlainCv {
     .filter((line) => line.text);
 
   const headings = headingLines(lines);
-  const isMargin = (line: Line) => ['header', 'footer'].includes(line.words[0].part ?? '');
-  const body = lines.filter((line) => !isMargin(line));
+  const partOf = (line: Line) => line.words[0].part;
+  const footer = lines.filter((line) => partOf(line) === 'footer');
+  const header = lines.filter((line) => partOf(line) === 'header');
+  const body = lines.filter((line) => !footer.includes(line) && !header.includes(line));
   const firstHeading = body.findIndex((line) => headings.has(line));
-  // Without a heading there is no telling where the top ends, so only the first lines count as it.
-  const top = [...body.slice(0, firstHeading < 0 ? body.length : firstHeading), ...lines.filter(isMargin)];
-  const own = new Set(firstHeading < 0 ? top.filter((line, index) => index < 6 || isMargin(line)) : top);
+  // Without a heading there is no telling where the top ends, so only its first lines can hold contact details.
+  const top = [...body.slice(0, firstHeading < 0 ? body.length : firstHeading), ...header];
+  const own = new Set([...(firstHeading < 0 ? [...top.slice(0, 6), ...header] : top), ...footer]);
 
   const sections: { title: string; lines: Line[] }[] = [];
   for (const line of firstHeading < 0 ? [] : body.slice(firstHeading)) {
@@ -78,6 +80,8 @@ export function rebuild(report: Report): PlainCv {
   );
   const links = facts('link').map(factText);
   sections.unshift({ title: '', lines: others.filter((line) => line !== headline) });
+  // A page number or "Confidential" is kept, but it is not about the person.
+  sections.push({ title: '', lines: footer });
 
   const contactIds = new Set(contact.flatMap((fact) => fact.words.map((word) => word.id)));
   const plain = sections.flatMap((section): PlainSection[] => {

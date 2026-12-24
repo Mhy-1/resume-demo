@@ -17,7 +17,8 @@ const paragraph = (runs: readonly Run[], extra: Partial<Extract<Block, { kind: '
   rtl: false,
   ...extra,
 });
-const set = (blocks: readonly Block[], limit?: number) => typeset(blocks, sheet, measure, 'docx', limit);
+const set = (blocks: readonly Block[], pages?: number) =>
+  typeset(blocks, sheet, measure, 'docx', pages ? { pages, letters: Infinity } : undefined);
 const words = (blocks: readonly Block[]) => toWords(set(blocks).source.items).map((word) => word.stored);
 const right = (item: TextItem) => item.x + item.width;
 
@@ -68,6 +69,38 @@ test('a tab always leaves a gap that can be seen', () => {
   assert.deepEqual(words([paragraph([run('Company\t 2019')], { endStop: 40 })]), ['Company', '2019']);
   // Seven characters of five points end at 35, one point before the stop at 36.
   assert.deepEqual(words([paragraph([run('Company\t2019')])]), ['Company', '2019']);
+});
+
+test('long text after an ordinary tab starts on the line of the tab and wraps word by word', () => {
+  for (const label of ['•', 'Tools:']) {
+    const { items } = set([paragraph([run(`${label}\t${'Figma and SQL '.repeat(12)}`)])]).source;
+    const [first, second] = items;
+    assert.equal(first.text, label);
+    assert.equal(second.y, first.y, `${label} is alone on its line`);
+    assert.ok(new Set(items.map((item) => item.y)).size > 2);
+    assert.ok(items.every((item) => right(item) <= 350.01));
+  }
+});
+
+test('a paragraph without end is cut at the limit of letters, before it is set', () => {
+  let measured = 0;
+  const counting = (text: string, size: number) => {
+    measured += text.length;
+    return measure(text, size);
+  };
+  const huge = paragraph([run('word '.repeat(400_000)), run('after')]);
+  const { source, more } = typeset([huge, huge], sheet, counting, 'docx', { pages: 8, letters: 50_000 });
+  assert.equal(more, true);
+  assert.equal(source.pages.length, 8);
+  assert.ok(measured <= 50_000);
+  assert.equal(typeset([paragraph([run('short')])], sheet, measure, 'docx', { pages: 8, letters: 5 }).more, false);
+});
+
+test('a paragraph in hundreds of thousands of runs is only a long paragraph', () => {
+  const runs = Array.from({ length: 300_000 }, () => run('a '));
+  const { source, more } = typeset([paragraph(runs)], sheet, measure, 'docx', { pages: 8, letters: 200_000 });
+  assert.equal(more, true);
+  assert.equal(source.pages.length, 8);
 });
 
 test('a paragraph that opens with a tab and a space is an ordinary paragraph', () => {

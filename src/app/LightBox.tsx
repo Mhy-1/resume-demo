@@ -34,14 +34,16 @@ const restOn = (exam: Exam, axis: 'x' | 'y') => (axis === 'y' ? 0.5 : exam.repor
 export function LightBox({ exam, page, onPage, spot, onWhole, terms, text, wide, rtl }: Props) {
   const axis = wide ? 'x' : 'y';
   const from = wide && rtl ? -1 : 1;
-  const rest = restOn(exam, axis);
-  const { film, lit, paper, coverage, pageWidth, slideTo, handlers } = useSlide(axis, from, rest + 0.24);
+  const { film, lit, paper, coverage, pageWidth, slideTo, handlers } = useSlide(axis, from, restOn(exam, axis) + 0.24);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [picture, setPicture] = useState<{ key: string; url: string | null } | null>(null);
   const [developed, setDeveloped] = useState('');
   const { report } = exam;
   const sheet = report.source.pages[page];
   const key = `${exam.key}/${page}`;
+  // Without a picture there is nothing to lay the film on, and it would hide the words that say so.
+  const undrawn = picture?.key === key && picture.url === null;
+  const rest = undrawn ? 0 : restOn(exam, axis);
 
   useEffect(() => {
     const control = new AbortController();
@@ -114,7 +116,7 @@ export function LightBox({ exam, page, onPage, spot, onWhole, terms, text, wide,
               {picture?.key === key && picture.url && (
                 <img src={picture.url} alt={text.pageAlt(exam.fileName)} draggable={false} />
               )}
-              {picture?.key === key && !picture.url && <p>{text.failed.picture}</p>}
+              {undrawn && <p>{text.failed.picture}</p>}
             </div>
             <div
               className="film"

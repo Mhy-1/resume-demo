@@ -631,7 +631,7 @@ input:not([type='file']) {
   }
 
   .intro,
-  .desk footer,
+  .desk:not([data-open]) footer,
   .desk:not([data-open]) .sources .note {
     display: none;
   }

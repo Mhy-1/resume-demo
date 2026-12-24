@@ -42,22 +42,30 @@ export function readDocx(bytes: Uint8Array): WordFile {
   if (!body) throw new SyntaxError('This is a zip file without a Word document in it.');
 
   const styles = readStyles(open('word/styles.xml'));
-  const section = elements(body, 'sectPr').at(-1);
+  // Every section can bring its own headers. All but the last keep theirs in the paragraph they end with.
+  const sections = [
+    ...inside(body, ['p']).map((node) => child(child(node, 'pPr'), 'sectPr')),
+    ...elements(body, 'sectPr'),
+  ].filter((node) => node !== undefined);
   const targets = new Map(
     elements(open('word/_rels/document.xml.rels') ?? body, 'Relationship').map(({ attributes }) => [
       attributes.Id,
       attributes.Target,
     ]),
   );
-  const margins = (kind: 'header' | 'footer') =>
-    [...new Set(elements(section ?? body, `${kind}Reference`).map((node) => targets.get(node.attributes.id)))].flatMap(
-      (target) => {
-        const root = target && open(`word/${target}`);
-        return root ? blocksOf(root, styles, kind) : [];
-      },
-    );
+  const margins = (kind: 'header' | 'footer') => {
+    const references = sections.flatMap((section) => elements(section, `${kind}Reference`));
+    const names = new Set(references.map((node) => targets.get(node.attributes.id)));
+    return [...names].flatMap((name) => {
+      const root = name && open(`word/${name}`);
+      return root ? blocksOf(root, styles, kind) : [];
+    });
+  };
 
-  return { blocks: [...margins('header'), ...blocksOf(body, styles), ...margins('footer')], sheet: sheetOf(section) };
+  return {
+    blocks: [...margins('header'), ...blocksOf(body, styles), ...margins('footer')],
+    sheet: sheetOf(sections.at(-1)),
+  };
 }
 
 function sheetOf(section: Element | undefined): Sheet {

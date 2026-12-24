@@ -148,7 +148,7 @@ function widestSplit(lines: readonly Word[][], rtl: boolean): Split | null {
   let best: (Split & { score: number }) | null = null;
 
   for (const edge of edges) {
-    const clear = (line: readonly Word[]) => line.every((word) => right(word) <= edge - gutter || word.x >= edge - 0.5);
+    const clear = (line: readonly Word[]) => isClear(line, edge, gutter);
     for (let from = 0; from < lines.length; from += 1) {
       if (!clear(lines[from])) continue;
       let to = from;
@@ -167,6 +167,21 @@ function widestSplit(lines: readonly Word[][], rtl: boolean): Split | null {
     }
   }
   return best;
+}
+
+/**
+ * Whether a line keeps the gutter free. In large type the space between two words can be wider than
+ * a gutter, and it is not one: the space has to be wide for the words beside it as well.
+ */
+function isClear(line: readonly Word[], edge: number, gutter: number): boolean {
+  let before: Word | undefined;
+  let after: Word | undefined;
+  for (const word of line) {
+    if (word.x >= edge - 0.5) after = !after || word.x < after.x ? word : after;
+    else if (right(word) <= edge - gutter) before = !before || right(word) > right(before) ? word : before;
+    else return false;
+  }
+  return !before || !after || after.x - right(before) > Math.min(before.size, after.size) * 0.7;
 }
 
 /** How many lines begin, or end, at the same place. A column has an edge that the eye can follow. */

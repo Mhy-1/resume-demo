@@ -315,6 +315,31 @@ test('a correction survives a browser that cannot set the page again, or cannot 
   await expect(page.getByLabel('Phone')).toHaveValue('+1 (503) 555-0177');
 });
 
+test('a field that its owner clears says nothing about other sections', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Plain', exact: true }).click();
+  await expect(page.getByText('Nothing is broken.', { exact: true })).toBeVisible();
+  await page.getByRole('tab', { name: 'Plain version' }).click();
+  await expect(page.getByLabel('Phone')).toHaveValue('+1 (503) 555-0132');
+  await page.getByLabel('Phone').fill('');
+  await expect(page.getByText('in another section')).toHaveCount(0);
+  await expect(page.getByText('Not in the text of the file.')).toHaveCount(0);
+});
+
+for (const width of [1440, 390]) {
+  test(`a file that is cut says so, ${width} wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    await developed(page).waitFor();
+    await putOn(page, 'endless.txt', 'text/plain', Buffer.from('Sam Rivera wrote this line again. '.repeat(40_000)));
+    await expect(page.locator('.lead')).toContainText('endless.txt');
+    if (width < 1000) await page.locator('.grip').click();
+    const note = page.getByText('This file is longer. The first 8 pages are on the light box.');
+    await note.scrollIntoViewIfNeeded();
+    await expect(note).toBeInViewport();
+  });
+}
+
 test('a page that cannot be drawn is said to be so, and its words are still read', async ({ page }) => {
   await page.goto('/');
   await developed(page).waitFor();
@@ -323,6 +348,8 @@ test('a page that cannot be drawn is said to be so, and its words are still read
   });
   await putOn(page, 'my-cv.txt', 'text/plain', Buffer.from('Sam Rivera\nExperience\nHarbour Books 2015 - 2019'));
   await expect(page.getByText('The picture of this page could not be drawn.')).toBeVisible();
+  // Nothing hides the message: there is no picture to lay the film on.
+  await expect(film(page)).toHaveAttribute('aria-valuetext', 'The film is off the page.');
   await expect(page.getByText('Nothing is broken.', { exact: true })).toBeVisible();
 });
 

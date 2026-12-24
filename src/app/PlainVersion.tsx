@@ -4,6 +4,8 @@ import type { Text } from './text';
 
 interface Props {
   readonly cv: PlainCv;
+  /** What was found in the file, before any correction. */
+  readonly found: PlainCv;
   readonly report: Report;
   readonly changed: boolean;
   readonly onChange: (cv: PlainCv | null) => void;
@@ -11,14 +13,14 @@ interface Props {
   readonly text: Text;
 }
 
-export function PlainVersion({ cv, report, changed, onChange, onDownload, text }: Props) {
+export function PlainVersion({ cv, found, report, changed, onChange, onDownload, text }: Props) {
   const fields = text.plain;
   if (!changed && !cv.name && !cv.headline && !cv.sections.length) return <p className="note">{fields.empty}</p>;
 
   const lost = /[\p{Co}\p{Cc}\ufffd]/u.test(cv.name);
-  /** A field that was left empty says whether there is one in the file that may be somebody else's. */
+  /** Why a field is empty: nothing in the file, or only one that may be somebody else's. Not if its owner cleared it. */
   const missing = (kind: 'phone' | 'email') => {
-    if (cv[kind]) return undefined;
+    if (cv[kind] || found[kind]) return undefined;
     const other = report.present.find((fact) => fact.kind === kind)?.words.map((word) => word.seen);
     return other ? fields.elsewhere(other.join(' ').replace(/[,;،]$/, '')) : fields.notInText;
   };

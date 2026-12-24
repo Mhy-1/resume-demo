@@ -94,9 +94,27 @@ test('letters that Arabic attaches to a word do not hide it, whichever alphabet 
 });
 
 test('a letter or a word that belongs to a longer one is not a skill', () => {
-  assert.deepEqual(names('Join our R&D team and own the Go-to-market plan, pre-sales and an X-Go-Y study.'), []);
+  assert.deepEqual(names('Join our R&D team and own the Go-to-market plan and an X-Go-Y study.'), []);
   assert.equal(state('R', 'Led R&D for years'), 'missing');
   assert.equal(state('Go', 'Go-to-market lead'), 'missing');
+});
+
+test('a term that is no everyday word is found whatever is joined to it, in the posting and in the CV', () => {
+  assert.deepEqual(names('AWS-certified, GDPR-compliant, English-speaking, SAP-FICO'), [
+    'AWS',
+    'GDPR',
+    'English',
+    'SAP',
+    'FICO',
+  ]);
+  for (const [term, line] of [
+    ['AWS', 'AWS-certified architect'],
+    ['GDPR', 'GDPR-compliant payments'],
+    ['English', 'English-speaking support'],
+    ['SAP', 'SAP-FICO consultant'],
+  ]) {
+    assert.equal(state(term, line), 'read', term);
+  }
 });
 
 test('a skill joined to an ending or to another skill is still asked for', () => {

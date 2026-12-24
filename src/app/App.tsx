@@ -307,6 +307,7 @@ export function App({ first, startLang }: { first: Exam; startLang: Lang }) {
               {tab === 'plain' && (
                 <PlainVersion
                   cv={plain}
+                  found={exam.plain}
                   report={report}
                   changed={edited !== null}
                   onChange={setEdited}
@@ -315,13 +316,12 @@ export function App({ first, startLang }: { first: Exam; startLang: Lang }) {
                 />
               )}
             </Boundary>
+            <footer>
+              {exam.pages.more && <p>{text.errors.pages(exam.pages.shown)}</p>}
+              {exam.setHere && <p>{text.setHere}</p>}
+              {samples.includes(exam.key as SampleId) && <p>{text.fictional}</p>}
+            </footer>
           </section>
-
-          <footer>
-            {exam.pages.more && <p>{text.errors.pages(exam.pages.shown)}</p>}
-            {exam.setHere && <p>{text.setHere}</p>}
-            {samples.includes(exam.key as SampleId) && <p>{text.fictional}</p>}
-          </footer>
         </div>
         <p className="hidden" role="status">
           {said}

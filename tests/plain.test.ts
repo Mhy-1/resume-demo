@@ -117,3 +117,20 @@ test('contact details in the footer of a Word file belong to the owner of the fi
   assert.equal(cv.phone, '+1 (503) 555-0132');
   assert.ok(!cv.sections[0].lines.join(' ').includes('555'));
 });
+
+test('other words of a footer stay at the end, and are never the name or the role', () => {
+  const footer = (text: string, x: number, size = 10) => run(text, x, 740, { part: 'footer', size });
+  const cv = rebuilt([
+    run('Mara Ellison', 40, 40, { size: 24 }),
+    run('mara@example.com', 40, 70),
+    run('Experience', 40, 100, { font: 'bold' }),
+    run('Designer at a bank for six years.', 40, 116),
+    footer('Confidential, page 1', 40, 30),
+    footer('+1 (503) 555-0132', 430),
+  ]);
+  assert.deepEqual([cv.name, cv.headline, cv.phone], ['Mara Ellison', '', '+1 (503) 555-0132']);
+  assert.deepEqual(cv.sections, [
+    { title: 'Experience', lines: ['Designer at a bank for six years.'] },
+    { title: '', lines: ['Confidential, page 1'] },
+  ]);
+});

@@ -286,3 +286,24 @@ test('a page of an impossible size is brought back to a real one', () => {
   const { sheet } = readDocx(wordFile(`${p('Hello')}<w:sectPr><w:pgSz w:w="2" w:h="99999999999"/></w:sectPr>`));
   assert.ok(sheet.width >= 200 && sheet.height <= 2000 && sheet.margin < sheet.width / 3);
 });
+
+test('headers and footers of every section are read, each of them once', () => {
+  const reference = (kind: string, id: string) => `<w:${kind}Reference w:type="default" r:id="${id}"/>`;
+  const broken = `<w:p><w:pPr><w:sectPr>${reference('header', 'rId7')}${reference('footer', 'rId8')}</w:sectPr></w:pPr></w:p>`;
+  const report = wordsOf(
+    wordFile(`${broken}${p('Experience')}<w:sectPr>${reference('header', 'rId7')}</w:sectPr>`, {
+      'word/_rels/document.xml.rels':
+        '<Relationships><Relationship Id="rId7" Target="header1.xml"/><Relationship Id="rId8" Target="footer1.xml"/></Relationships>',
+      'word/header1.xml': `<w:hdr ${w}>${p('Mara Ellison mara@example.com')}</w:hdr>`,
+      'word/footer1.xml': `<w:ftr ${w}>${p('Portland')}</w:ftr>`,
+    }),
+  );
+  assert.deepEqual(
+    report.words.map((word) => word.stored),
+    ['Mara', 'Ellison', 'mara@example.com', 'Experience', 'Portland'],
+  );
+  assert.deepEqual(
+    report.findings.map(({ kind, count }) => [kind, count]),
+    [['outside', 4]],
+  );
+});
